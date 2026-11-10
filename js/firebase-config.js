@@ -10,11 +10,12 @@
    ===================================================================== */
 
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAiQaC9xowii69WluYQlGkQ4CVTxdrxAGM",
-  authDomain: "amongus-79722.firebaseapp.com",
-  databaseURL: "https://amongus-79722-default-rtdb.firebaseio.com",
-  projectId: "amongus-79722",
-  storageBucket: "amongus-79722.firebasestorage.app",
-  messagingSenderId: "674031071793",
-  appId: "1:674031071793:web:7ad2b560a1f2b38891db10",
+  apiKey: "AIzaSyAmAUOzC4TIIMLwIJaojM__doVkCZyMnZQ",
+  authDomain: "school2-7b478.firebaseapp.com",
+  databaseURL: "https://school2-7b478-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "school2-7b478",
+  storageBucket: "school2-7b478.firebasestorage.app",
+  messagingSenderId: "874895839330",
+  appId: "1:874895839330:web:6097660c814bb41d26013b",
+  measurementId: "G-1VMSCE41FK",
 };

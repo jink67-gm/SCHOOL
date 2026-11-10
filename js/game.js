@@ -692,15 +692,17 @@ const Game = (() => {
         }
       }
 
-      if (now - b.sent > 1000 / CONFIG.POS_SEND_HZ) {
-        b.sent = now;
+      // 봇도 움직였을 때만 보냄 (멈춰 있으면 HEARTBEAT_MS 마다 한 번)
+      const bKey = `${Math.round(b.x)},${Math.round(b.y)},${b.dir},${b.moving}`;
+      if (now - b.sent > 1000 / CONFIG.POS_SEND_HZ && (bKey !== b.key || now - b.sent > CONFIG.HEARTBEAT_MS)) {
+        b.sent = now; b.key = bKey;
         Net.sendPos(id, { x: Math.round(b.x), y: Math.round(b.y), d: b.dir, m: b.moving, t: Net.now() });
       }
     });
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 위치 보내기 (초당 10번, 움직이지 않으면 1초에 한 번)
+  // 위치 보내기 (움직일 때만 초당 POS_SEND_HZ 번 · 멈춰 있으면 접속 신호만)
   // ─────────────────────────────────────────────────────────────
   function sendMyPos(force) {
     // 교사는 캐릭터가 없음 → 접속 확인 신호만
@@ -713,7 +715,7 @@ const Game = (() => {
     const now = performance.now();
     if (!force) {
       if (now - lastPosSent < 1000 / CONFIG.POS_SEND_HZ) return;
-      if (key === lastPosKey && now - lastPosSent < 1000) return;
+      if (key === lastPosKey) return;   // 그대로면 보내지 않음 (접속 신호는 HEARTBEAT_MS 타이머가 따로 보냄)
     }
     lastPosSent = now; lastPosKey = key;
     Net.sendPos(Net.myId, { x: Math.round(m.x), y: Math.round(m.y), d: m.dir, m: m.moving, v: document.hidden ? 0 : 1, t: Net.now() });

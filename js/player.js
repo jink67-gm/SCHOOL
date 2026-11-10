@@ -47,17 +47,27 @@ const Player = (() => {
       if (!o) { o = { x: p.x, y: p.y, tx: p.x, ty: p.y, dir: 1, moving: false, walk: 0 }; others.set(id, o); }
       // 너무 멀리 떨어지면(순간이동, 게임 재시작) 바로 이동
       if (Math.hypot(p.x - o.x, p.y - o.y) > 300) { o.x = p.x; o.y = p.y; }
-      o.tx = p.x; o.ty = p.y; o.dir = p.d || o.dir; o.moving = !!p.m; o.t = p.t;
+      o.dir = p.d || o.dir; o.moving = !!p.m; o.t = p.t;
+      // 새 소식이 왔을 때만: 지금 보이는 자리에서 새 자리까지 일정한 속도로 이어 그리기 시작
+      if (o.last !== p) {
+        o.last = p;
+        o.sx = o.x; o.sy = o.y; o.tx = p.x; o.ty = p.y; o.k = 0;
+      }
     });
     Array.from(others.keys()).forEach((id) => { if (!seen.has(id)) others.delete(id); });
   }
 
   // 다른 플레이어를 부드럽게 따라가기
   function updateOthers(dt) {
-    const k = 1 - Math.exp(-dt * 12);
+    // 위치 소식 한 번의 간격보다 조금 길게 잡아, 다음 소식이 올 때까지 멈추지 않고 걷게 함
+    const span = 1.15 / CONFIG.POS_SEND_HZ;
     others.forEach((o) => {
-      o.x += (o.tx - o.x) * k;
-      o.y += (o.ty - o.y) * k;
+      if (o.k == null || o.k >= 1) { o.x = o.tx; o.y = o.ty; }
+      else {
+        o.k = Math.min(1, o.k + dt / span);
+        o.x = o.sx + (o.tx - o.sx) * o.k;
+        o.y = o.sy + (o.ty - o.sy) * o.k;
+      }
       if (o.moving) o.walk += dt * 10;
     });
   }

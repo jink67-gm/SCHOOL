@@ -16,7 +16,7 @@
         roles/{id}   "student" | "saboteur" | "tagger"
         ready/{id}   true            (스토리 화면 준비 완료)
         game     { startAt, endAt, winner, reason }
-     ratioSchool/pos/{방번호}/{id}  { x, y, d, m, t }   ← 자주 바뀌는 위치는 따로 저장
+     rsp/{방번호}/{id}  "x,y,상태+순번"   ← 자주 바뀌는 위치는 따로 · 짧은 글자 한 줄로 저장 (아래 encodePos)
    ===================================================================== */
 
 // ─────────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ function createLocalStore() {
   };
 
   const segs = (p) => p.split("/").filter(Boolean);
-  // 저장 칸 경로 길이: pos 는 4단계(ratioSchool/pos/방/id), 나머지는 3단계
+  // 저장 칸 경로 길이: 3단계 (ratioSchool/rooms/방 · rsp/방/id)
   const shardDepth = (s) => (s[1] === "pos" ? 4 : 3);
 
   function readShard(shardSegs) {
@@ -284,7 +284,49 @@ const Net = (() => {
   }
 
   const roomPath = (c = code) => `${ROOT}/rooms/${c}`;
-  const posPath = (c = code) => `${ROOT}/pos/${c}`;
+  const posPath = (c = code) => `rsp/${c}`;   // 가장 자주 오가는 길이라 짧게 (예전: ratioSchool/pos/방번호)
+
+  // ─────────────────────────────────────────────────────────────
+  // 위치 한 줄 압축 (Firebase 내려받기 사용량 줄이기)
+  //   보내는 모양: "x,y,상태+순번"  (x, y 는 36진수)   예) "rs,fr,7a"
+  //   캐릭터가 없는 신호(교사 · 이번 판에서 빠진 학생): "상태+순번"   예) "k3"
+  //   상태(36진수 한 글자) = 오른쪽 봄 1 + 걷는 중 2 + 화면 보임 4 + 대기 중 8 + 교사 16
+  //   순번 = 보낼 때마다 바뀌는 한 글자 (같은 자리에서 보낸 접속 신호도 전달되게)
+  //   받은 쪽에서는 예전과 같은 모양 { x, y, d, m, v, t, w, tch } 으로 풀어서 씀 (t = 받은 시각)
+  // ─────────────────────────────────────────────────────────────
+  const posSeq = new Map();     // id → 순번
+  const posCache = new Map();   // id → { raw, obj }
+  function encodePos(id, p) {
+    const flags = (p.d === -1 ? 0 : 1) | (p.m ? 2 : 0) | (p.v === 0 ? 0 : 4) | (p.w ? 8 : 0) | (p.tch ? 16 : 0);
+    const seq = ((posSeq.get(id) || 0) + 1) % 36;
+    posSeq.set(id, seq);
+    const tail = flags.toString(36) + seq.toString(36);
+    return typeof p.x === "number" ? `${Math.round(p.x).toString(36)},${Math.round(p.y).toString(36)},${tail}` : tail;
+  }
+  function decodePos(raw, t) {
+    const parts = raw.split(",");
+    const tail = parts[parts.length - 1];
+    const flags = parseInt(tail[0], 36) || 0;
+    const o = { d: flags & 1 ? 1 : -1, m: !!(flags & 2), v: flags & 4 ? 1 : 0, t };
+    if (parts.length === 3) { o.x = parseInt(parts[0], 36); o.y = parseInt(parts[1], 36); }
+    if (flags & 8) o.w = 1;
+    if (flags & 16) o.tch = 1;
+    return o;
+  }
+  // 방 전체 위치(압축된 글자들)를 풀기 · 바뀌지 않은 사람은 전에 푼 것을 그대로 돌려줌
+  function decodeAll(v) {
+    const all = {};
+    const t = store.now();
+    Object.keys(v || {}).forEach((id) => {
+      const raw = v[id];
+      if (typeof raw !== "string" || !raw) return;
+      let c = posCache.get(id);
+      if (!c || c.raw !== raw) { c = { raw, obj: decodePos(raw, t) }; posCache.set(id, c); }
+      all[id] = c.obj;
+    });
+    Array.from(posCache.keys()).forEach((id) => { if (!(id in all)) posCache.delete(id); });
+    return all;
+  }
 
   // ─────────────────────────────────────────────────────────────
   // 캐릭터 색 자동 배정 (방장 = 교사 화면이 정해서 모두에게 같은 값으로 동기화)
@@ -403,7 +445,8 @@ const Net = (() => {
       if (c != null && c !== myColor) { myColor = c; saveSession(); }
       roomHandler(v);
     });
-    unsubPos = store.on(posPath(), (v) => posHandler(v || {}));
+    posCache.clear();
+    unsubPos = store.on(posPath(), (v) => posHandler(decodeAll(v)));
   }
 
   function detach() {
@@ -486,7 +529,7 @@ const Net = (() => {
 
   function sendPos(id, p) {
     if (!code) return;
-    store.set(`${posPath()}/${id}`, p);
+    store.set(`${posPath()}/${id}`, encodePos(id, p));
   }
 
   function removePath(sub) { if (code) return store.remove(`${roomPath()}/${sub}`); }

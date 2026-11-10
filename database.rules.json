@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "ratioSchool": {
+      "rooms": {
+        "$code": {
+          ".read": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+          ".write": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+          "players": {
+            "$id": {
+              ".validate": "$id.length <= 24",
+              "nick": {
+                ".validate": "newData.isString() && newData.val().length <= 12"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "rsp": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+        ".write": "$code.matches(/^[0-9][0-9][0-9][0-9]$/)",
+        "$id": {
+          ".validate": "newData.isString() && newData.val().length <= 20 && $id.length <= 24"
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,25 @@
 # 변경 기록
 
+## 5-3단계 — Firebase 사용량 줄이기 · 데이터베이스 규칙
+
+### 원인
+- 학생마다 위치를 초당 8번 보내고, 방의 모든 기기가 그것을 전부 받아서 내려받기 한도(무료 월 10GB)를 빨리 씀
+- 멈춰 있는 학생(미션 · 회의 중)도 1초에 한 번씩 같은 위치를 다시 보냄
+
+### 수정
+- 위치를 짧은 글자 한 줄로 압축: `{ x, y, d, m, v, t }` → `"x,y,상태+순번"` (36진수). 저장 경로도 `ratioSchool/pos/방` → `rsp/방` 으로 짧게. 받은 쪽에서 예전 모양으로 풀어 쓰므로 다른 파일은 그대로 (`network.js` encodePos / decodePos)
+- 멈춰 있으면 위치를 다시 보내지 않음. 접속 신호(`HEARTBEAT_MS` 3초)만 보냄. 봇도 같음
+- 위치 전송 8 → 5회/초. 받는 쪽은 "최신 위치로 끌려가기" 대신 "지금 자리 → 새 자리"를 일정한 속도로 이어 그림 (`player.js` updateOthers) → 5회에서도 끊겨 보이지 않음
+- `database.rules.json` 추가: 4자리 방 번호를 아는 경우에만 그 방을 읽고 쓸 수 있음. 전체 목록 읽기 · 그 밖의 경로는 모두 막음. Firebase 콘솔 → Realtime Database → 규칙에 붙여넣어 사용
+- Firebase 프로젝트를 새 것(school2)으로 교체
+- 「버전 5-3」, 파일 주소 ?v=5-3
+
+### 파일
+- 수정: index.html, js/config.js, js/firebase-config.js, js/network.js, js/player.js, js/game.js
+- 추가: database.rules.json
+
+---
+
 ## 5-2단계 — 초대 링크 · 교사 방해꾼 설정 · 방해꾼 신고 / 긴급회의 분리
 
 ### 수정

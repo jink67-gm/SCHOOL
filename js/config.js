@@ -8,7 +8,7 @@
 const DEBUG_MODE = false;
 
 // 게임 버전 — 메인 화면 아래에 표시됩니다. (새 파일을 올렸는데 예전 버전이 보이면 브라우저가 옛 파일을 기억하는 것)
-const GAME_VERSION = "5-2";
+const GAME_VERSION = "5-3";
 
 // ★ 교사 PIN — [교사용] 버튼을 누르고 이 번호를 넣어야 방을 만들 수 있어요.
 //   (GitHub Pages 에 올리면 누구나 이 파일을 볼 수 있으므로 강한 보안이 아니라
@@ -42,7 +42,7 @@ const CONFIG = {
   DARKNESS: 0.72,            // 시야 밖 어두운 정도 (0~1)
 
   // ── 네트워크 ──
-  POS_SEND_HZ: 8,            // 위치 전송 횟수(초당) · 10 → 8 (5는 렉이 느껴져서 올림. 그래도 끊기면 10으로)
+  POS_SEND_HZ: 5,            // 위치 전송 횟수(초당) · Firebase 사용량을 줄이려고 8 → 5 (받는 쪽이 일정한 속도로 이어 그려서 끊겨 보이지 않음. player.js updateOthers)
   HEARTBEAT_MS: 3000,
   HOST_STALE_MS: 9000,       // 방장(심판) 화면의 신호가 이만큼 끊기면 다른 화면이 심판을 이어받음
   LOCAL_STALE_MS: 90000,     // (이 컴퓨터 안 모드) 이 시간 동안 소식이 없으면 나간 것으로 처리
