@@ -56,6 +56,7 @@ function normalizeSettings(raw) {
   if (raw.mode === "quick" && raw.quick === undefined) s.quick = true;
   delete s.mode;
   if (!GAME_MODES[s.gameMode]) s.gameMode = DEFAULT_SETTINGS.gameMode;
+  s.units = typeof normalizeUnits === "function" ? normalizeUnits(s.units) : ["62-propor"];
   return s;
 }
 function roomSettings(room) { return normalizeSettings(room && room.settings); }

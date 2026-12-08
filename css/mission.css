@@ -353,3 +353,38 @@
   .m-foot .btn.big { min-height: 48px; font-size: 18px; }
   .m-success-text { font-size: 38px; } .m-check { width: 90px; height: 90px; line-height: 90px; font-size: 60px; }
 }
+
+/* ═════════════ ⑨ 잠금 장치 (비례식 외 단원 문제) ═════════════ */
+.mg-quiz { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
+.mg-quiz.has-fig { grid-template-columns: 1.35fr 1fr; }
+.qz-left { display: grid; gap: 10px; justify-items: center; }
+.qz-right { display: grid; justify-items: center; }
+.qz-fig { background: rgba(255, 255, 255, .04); border: 1px solid rgba(76, 201, 240, .25); border-radius: 14px; padding: 8px; max-width: 100%; }
+.qz-fig .fig-svg { display: block; max-width: 100%; height: auto; max-height: 300px; }
+.qz-lock { position: relative; width: 190px; padding-top: 34px; }
+.mg-quiz.has-fig .qz-lock { width: 150px; padding-top: 26px; transform: scale(.85); margin-top: -10px; }
+.qz-shackle { position: absolute; top: 0; left: 50%; width: 92px; height: 66px; transform: translateX(-50%);
+  border: 12px solid #9fb6d6; border-bottom: none; border-radius: 50px 50px 0 0; transition: transform .4s; }
+.mg-quiz.ok .qz-shackle { transform: translateX(-50%) translateY(-16px) rotate(-12deg); border-color: #39d98a; }
+.qz-body { position: relative; display: grid; justify-items: center; gap: 4px; padding: 14px 10px;
+  background: linear-gradient(180deg, #ffd23f, #e0a800); border-radius: 18px; box-shadow: 0 6px 0 #9b7400; }
+.qz-key { font-size: 30px; }
+.qz-code { min-width: 120px; text-align: center; font-family: "Jua", sans-serif; font-size: 26px; letter-spacing: 2px;
+  color: #baffea; background: #0a1128; border-radius: 8px; padding: 2px 10px; }
+.mg-quiz.ok .qz-body { background: linear-gradient(180deg, #5ef0a8, #26b46e); box-shadow: 0 6px 0 #17804c, 0 0 24px #39d98a; }
+.qz-unit { font-size: 14px; color: var(--muted); font-weight: 700; }
+.qz-choices { width: 100%; max-width: 340px; display: grid; gap: 10px; }
+.qz-choices.disabled { opacity: .5; pointer-events: none; }
+.qz-choice { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid rgba(76, 201, 240, .35); background: #16244a; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.qz-choice b { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #25407a; font-family: "Jua", sans-serif; font-weight: 400; }
+.qz-choice.on { border-color: #ffd23f; background: #2a3560; box-shadow: 0 0 12px rgba(255, 210, 63, .45); }
+.qz-choice.on b { background: #ffd23f; color: #0a1128; }
+@media (max-width: 640px) { .mg-quiz, .mg-quiz.has-fig { grid-template-columns: 1fr; } }
+
+/* ═════════════ 설정 · 출제 단원 고르기 ═════════════ */
+.set-units { display: grid; gap: 8px; margin: 6px 0 4px; }
+.set-units .su-row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: start; }
+.set-units .su-sem { font-family: "Jua", sans-serif; font-size: 18px; padding-top: 6px; }
+.set-units .su-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.set-units .su-all { font-size: 13px; opacity: .85; }

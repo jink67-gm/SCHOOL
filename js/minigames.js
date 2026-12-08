@@ -803,6 +803,77 @@ MINIGAMES.water = {
   },
 };
 
+// ⑨ 어느 장소에서나 · 잠금 장치 (비례식 외 단원 문제 · questions-6.js)
+//   ▸ 그림이 있으면 그림 + 숫자 입력 / 보기(choices)가 있으면 보기 고르기
+MINIGAMES.quiz = {
+  build(root, q, kit) {
+    const { el } = MG;
+    const wrap = el("div", "mg-quiz" + (q.figure ? " has-fig" : ""));
+    const left = el("div", "qz-left");
+    const right = el("div", "qz-right");
+    wrap.append(left, right);
+    root.appendChild(wrap);
+
+    const fig = q.figure ? Figures.svg(q.figure) : "";
+    if (fig) left.appendChild(el("div", "qz-fig", fig));
+    const lock = el("div", "qz-lock", '<div class="qz-shackle"></div><div class="qz-body"><span class="qz-key">🔒</span><span class="qz-code">????</span></div>');
+    left.appendChild(lock);
+    const code = lock.querySelector(".qz-code");
+    const unitTag = el("div", "qz-unit", MG.esc(UNIT_NAME(q.pack)));
+    left.appendChild(unitTag);
+
+    let getAnswer, debugFill, setLock;
+    if (q.choices && q.choices.length) {
+      let chosen = 0;
+      const list = el("div", "qz-choices");
+      const btns = q.choices.map((c, i) => {
+        const b = el("button", "qz-choice", `<b>${i + 1}</b><span>${MG.esc(c)}</span>`);
+        b.type = "button";
+        b.addEventListener("click", () => pick(i + 1), { signal: kit.signal });
+        list.appendChild(b);
+        return b;
+      });
+      right.appendChild(list);
+      function pick(n) {
+        if (list.classList.contains("disabled")) return;
+        chosen = n;
+        btns.forEach((b, i) => b.classList.toggle("on", i + 1 === n));
+        code.textContent = "?".repeat(2) + n + "?";
+      }
+      window.addEventListener("keydown", (e) => {
+        if (!GSM.is("MISSION")) return;
+        const n = Number(e.key);
+        if (n >= 1 && n <= btns.length) pick(n);
+      }, { signal: kit.signal });
+      getAnswer = () => (chosen ? chosen : { pending: "알맞은 답을 골라 주세요." });
+      debugFill = (a) => pick(a);
+      setLock = (on) => list.classList.toggle("disabled", on);
+    } else {
+      const pad = MG.keypad(right, {
+        unit: q.unit, allowFrac: !!q.frac,
+        onChange: (t) => { code.textContent = t ? t.slice(-6) : "????"; },
+        onEnter: kit.submit,
+      }, kit.signal);
+      getAnswer = () => (pad.get() ? pad.value() : { pending: "답을 입력해 주세요." });
+      debugFill = (a) => {
+        const v = typeof a === "number" && !Number.isInteger(a) && q.frac ? toFrac(a) : String(a);
+        pad.set(v);
+      };
+      setLock = (on) => pad.el.classList.toggle("disabled", on);
+    }
+    function toFrac(x) {
+      for (let d = 2; d <= 200; d++) { const n = Math.round(x * d); if (Math.abs(n / d - x) < 1e-9) return n + "/" + d; }
+      return String(x);
+    }
+    return {
+      getAnswer() { return getAnswer(); },
+      success() { wrap.classList.add("ok"); lock.querySelector(".qz-key").textContent = "🔓"; code.textContent = "OPEN"; },
+      debugFill(a) { debugFill(a); },
+      lock(on) { setLock(on); },
+    };
+  },
+};
+
 // ─────────────────────────────────────────────────────────────
 // 공통 미션 화면
 // ─────────────────────────────────────────────────────────────
@@ -845,15 +916,17 @@ const MissionUI = (() => {
     const q = session.q;
     const place = GameMap.ROOMS.find((r) => r.id === m.loc);
     $("#m-place").textContent = "📍 " + (place ? place.name : "");
-    $("#m-title").textContent = m.def.icon + " " + m.def.title;
+    const isQuiz = q.missionType === "quiz";
+    const gameType = isQuiz ? "quiz" : m.def.type;
+    $("#m-title").textContent = isQuiz ? "🔐 잠금 장치 해제" : m.def.icon + " " + m.def.title;
     $("#m-question").innerHTML = questionHtml(q);
     $("#m-success").className = "m-success";
     const card = $("#mission-card");
-    card.className = "mission-card type-" + m.def.type;
+    card.className = "mission-card type-" + gameType;
     const gameRoot = $("#m-game");
     gameRoot.innerHTML = "";
     const kit = { signal, submit };
-    game = MINIGAMES[m.def.type].build(gameRoot, q, kit);
+    game = MINIGAMES[gameType].build(gameRoot, q, kit);
     showFeedback(MissionSys.feedbackFor(session), false);
     $("#mission-overlay").classList.add("open");
 
@@ -942,7 +1015,7 @@ const MissionUI = (() => {
       game.success();
       const box = $("#m-success");
       box.querySelector(".m-success-text").textContent = cur.fake ? "가짜 미션 완료" : "미션 완료!";
-      box.querySelector(".m-success-sub").textContent = cur.fake ? "(학교 복구율은 오르지 않아요 · 나만 보여요)" : cur.m.def.done;
+      box.querySelector(".m-success-sub").textContent = cur.fake ? "(학교 복구율은 오르지 않아요 · 나만 보여요)" : (s.q.missionType === "quiz" ? "잠금 해제! " + cur.m.def.done : cur.m.def.done);
       box.className = "m-success show" + (cur.fake ? " fake" : "");
       const { m, cb } = cur;
       cb.onCorrect(m, s);

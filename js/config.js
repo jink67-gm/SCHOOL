@@ -8,7 +8,7 @@
 const DEBUG_MODE = false;
 
 // 게임 버전 — 메인 화면 아래에 표시됩니다. (새 파일을 올렸는데 예전 버전이 보이면 브라우저가 옛 파일을 기억하는 것)
-const GAME_VERSION = "5-3";
+const GAME_VERSION = "6-0";
 
 // ★ 교사 PIN — [교사용] 버튼을 누르고 이 번호를 넣어야 방을 만들 수 있어요.
 //   (GitHub Pages 에 올리면 누구나 이 파일을 볼 수 있으므로 강한 보안이 아니라
@@ -100,6 +100,7 @@ const DEFAULT_SETTINGS = {
   gameMinutes: 12,       // 8 | 10 | 12 | 15
   missionCount: 5,       // 3 | 5 | 7
   difficulty: 2,         // 1 쉬움 | 2 보통 | 3 어려움
+  units: ["62-propor"],  // 출제 단원 (units.js 의 UNIT_LIST id · 여러 개 가능)
   // ── 얼음땡 ──
   taggers: "auto",       // auto | 1 | 2 | 3   술래 수
   taggerSpeed: 1.1,      // 1 | 1.1 | 1.2      술래 속도 (학생 속도의 몇 배)

@@ -154,8 +154,17 @@ const MissionSys = (() => {
   // ─────────────────────────────────────────────────────────────
   // 문제 고르기 (같은 판에서 같은 문제가 다시 나오지 않게)
   // ─────────────────────────────────────────────────────────────
-  function pickQuestion(type, diff) {
-    const pool = QUESTIONS.filter((q) => q.missionType === type);
+  //  units: 선생님이 고른 출제 단원 → 그중 하나를 골라 문제를 냄
+  //   ▸ 비례식과 비례배분 : 이 장소의 원래 미니게임 문제
+  //   ▸ 다른 단원         : 「잠금 장치」 문제 (어느 장소에서나)
+  function pickQuestion(type, diff, units) {
+    const list = normalizeUnits(units);
+    // 아직 덜 나온 단원을 먼저 (여러 단원을 골랐을 때 고르게 나오도록)
+    const left = (u) => QUESTIONS.filter((q) => (u === PROPOR_UNIT ? q.missionType === type && !q.pack : q.pack === u) && !usedQ.has(q.id)).length;
+    const withLeft = list.filter((u) => left(u) > 0);
+    const unit = (withLeft.length ? withLeft : list)[Math.floor(Math.random() * (withLeft.length || list.length))];
+    let pool = unit === PROPOR_UNIT ? QUESTIONS.filter((q) => q.missionType === type && !q.pack) : QUESTIONS.filter((q) => q.pack === unit);
+    if (!pool.length) pool = QUESTIONS.filter((q) => q.missionType === type && !q.pack);
     const order = [diff, diff - 1, diff + 1, diff - 2, diff + 2].filter((d) => d >= 1 && d <= 3);
     for (const d of order) {
       const c = pool.filter((q) => q.difficulty === d && !usedQ.has(q.id));
@@ -195,7 +204,7 @@ const MissionSys = (() => {
     if (!s) {
       const settings = roomSettings(room);
       const diff = clamp((Number(settings.difficulty) || 2) - (drops[k] || 0), 1, 3);
-      const q = pickQuestion(m.def.type, diff);
+      const q = pickQuestion(m.def.type, diff, settings.units);
       usedQ.add(q.id);
       s = { q, diff, startedAt: now, deadline: now + timeLimit(settings, q.difficulty) * 1000, wrong: 0, lockUntil: 0 };
       sessions[k] = s;
@@ -248,7 +257,7 @@ const MissionSys = (() => {
       [`results/${Net.myId}/${id}`]: {
         // 이름·역할도 함께 저장 (게임 중 나간 학생도 교사용 결과에 남도록)
         nick: Roster.nick(Net.room, Net.myId), role: Roles.isSaboteur(Net.room, Net.myId) ? "saboteur" : "student",
-        qid: s.q.id, loc: m.loc, type: s.q.missionType, category: s.q.category,
+        qid: s.q.id, loc: m.loc, type: s.q.missionType === "quiz" ? "quiz:" + s.q.pack : s.q.missionType, category: s.q.category,
         difficulty: s.q.difficulty, correct, timeout, helped: !!m.help,
         attempts: s.wrong + (correct ? 1 : 0),
         solveSec: Math.round((Date.now() - s.startedAt) / 100) / 10,
@@ -279,7 +288,7 @@ const MissionSys = (() => {
   function debugCompleteOne(room) {
     const m = mine(room).find((x) => !x.done);
     if (!m) return toast("남은 미션이 없어요.");
-    const q = pickQuestion(m.def.type, 2);
+    const q = pickQuestion(m.def.type, 2, roomSettings(room).units);
     onCorrect(m, { q, startedAt: Date.now(), wrong: 0 });
     toast(`(DEBUG) ${m.def.short} 완료`);
   }

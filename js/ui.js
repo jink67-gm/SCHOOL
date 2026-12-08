@@ -106,6 +106,7 @@ const UI = (() => {
         container.appendChild(d);
       }
     });
+    container.appendChild(unitPicker(settings, editable, onChange));
     section(`${mode.icon} ${mode.name} 설정`, "mode " + mode.id);
     groups.mode.forEach((f) => container.appendChild(settingRow(f, settings, editable, onChange, playerCount)));
     const det = document.createElement("details");
@@ -120,6 +121,72 @@ const UI = (() => {
   }
   const openExtra = new Set();
 
+  // 출제 단원 고르기 (여러 개 · 최소 1개) — 학기 이름을 누르면 그 학기 전체 켜기/끄기
+  function unitPicker(settings, editable, onChange) {
+    const units = normalizeUnits(settings.units);
+    const row = document.createElement("div");
+    row.className = "set-row set-units-row";
+    row.dataset.key = "units";
+    const lab = document.createElement("div");
+    lab.className = "set-label";
+    lab.innerHTML = `출제 단원 <small>(${units.length}개 선택 · 여러 개 고르면 섞여서 나와요)</small>`;
+    row.appendChild(lab);
+    const box = document.createElement("div");
+    box.className = "set-units";
+    const set = (next) => onChange({ ...settings, units: normalizeUnits(next) });
+    ["6-1", "6-2"].forEach((sem) => {
+      const list = UNIT_LIST.filter((u) => u.sem === sem);
+      const r = document.createElement("div");
+      r.className = "su-row";
+      const all = list.every((u) => units.includes(u.id));
+      const semBtn = document.createElement("button");
+      semBtn.type = "button";
+      semBtn.className = "chip su-all" + (all ? " on" : "");
+      semBtn.textContent = sem;
+      semBtn.title = all ? "이 학기 단원 모두 끄기" : "이 학기 단원 모두 켜기";
+      semBtn.disabled = !editable;
+      semBtn.addEventListener("click", () => {
+        const ids = list.map((u) => u.id);
+        set(all ? units.filter((id) => !ids.includes(id)) : units.concat(ids));
+      });
+      r.appendChild(semBtn);
+      const chips = document.createElement("div");
+      chips.className = "su-chips";
+      list.forEach((u) => {
+        const on = units.includes(u.id);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (on ? " on" : "");
+        b.textContent = `${on ? "✓ " : ""}${u.icon} ${u.name}`;
+        b.dataset.val = u.id;
+        b.disabled = !editable;
+        b.addEventListener("click", () => {
+          if (on && units.length === 1) { toast("출제 단원은 하나 이상 골라야 해요."); return; }
+          set(on ? units.filter((id) => id !== u.id) : units.concat(u.id));
+        });
+        chips.appendChild(b);
+      });
+      r.appendChild(chips);
+      box.appendChild(r);
+    });
+    row.appendChild(box);
+    const n = document.createElement("div");
+    n.className = "set-note";
+    n.textContent = "「비례식과 비례배분」은 장소별 미니게임으로, 다른 단원은 어느 장소에서나 🔐 잠금 장치 문제로 나와요.";
+    row.appendChild(n);
+    return row;
+  }
+
+  function unitsText(units) {
+    const list = normalizeUnits(units);
+    for (const sem of ["6-1", "6-2"]) {
+      const ids = UNIT_LIST.filter((u) => u.sem === sem).map((u) => u.id);
+      if (list.length === ids.length && ids.every((id) => list.includes(id))) return `${sem} 전체`;
+    }
+    if (list.length === UNIT_LIST.length) return "6학년 전체";
+    return list.map((id) => { const u = UNIT_INFO(id); return u ? `${u.sem} ${u.short}` : id; }).join(", ");
+  }
+
   // 대기방에 보이는 이번 게임 설정 요약 (읽기 전용)
   //  forTeacher: 방해꾼 배정 방식(자동/직접 선택)은 교사 화면에만 표시
   function settingsSummary(settings, forTeacher, playerCount) {
@@ -127,6 +194,7 @@ const UI = (() => {
     const mode = GameModeManager.get(s);
     const diff = { 1: "쉬움", 2: "보통", 3: "어려움" }[s.difficulty] || "보통";
     const items = [
+      ["출제 단원", unitsText(s.units)],
       ["게임 시간", s.gameMinutes + "분"], ["학생당 미션", s.missionCount + "개"], ["문제 난이도", diff],
     ];
     if (mode.id === GAME_MODES.FREEZE_TAG) {

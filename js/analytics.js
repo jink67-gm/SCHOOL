@@ -23,7 +23,19 @@ const Analytics = (() => {
     teams: "비례배분 (사람·거리·시간 나누기)",
     supplies: "비례배분 (준비물 나누기)",
   };
-  const typeName = (t) => TYPE_NAMES[t] || t;
+  // "quiz:61-fracdiv" 처럼 단원 문제는 단원 이름으로
+  const typeName = (t) => TYPE_NAMES[t] || (String(t).startsWith("quiz:") ? UNIT_NAME(String(t).slice(5)) : t);
+  const BASE_CATS = ["비례식", "비례배분"];
+  // 기록에 나온 분류 (비례식·비례배분 먼저, 그다음 단원 순서)
+  function catsOf(records) {
+    const set = new Set(records.map((r) => r.category).filter(Boolean));
+    const order = BASE_CATS.concat(UNIT_LIST.map((u) => UNIT_NAME(u.id)));
+    return order.filter((c) => set.has(c)).concat([...set].filter((c) => !order.includes(c)));
+  }
+  // 단원별 결과 한 줄 ("비례식 2/3 · 6-1 분수의 나눗셈 1/2")
+  function catLine(st) {
+    return Object.keys(st.byCat).filter((c) => st.byCat[c].n).map((c) => `${c} ${st.byCat[c].first}/${st.byCat[c].n}`).join(" · ");
+  }
 
   function recordsOf(room, pid) {
     const r = (room && room.results && room.results[pid]) || {};
@@ -39,7 +51,7 @@ const Analytics = (() => {
     const solved = records.filter((r) => r.correct);
     const avgSec = solved.length ? solved.reduce((s, r) => s + (r.solveSec || 0), 0) / solved.length : 0;
     const byCat = {};
-    ["비례식", "비례배분"].forEach((c) => {
+    BASE_CATS.concat(catsOf(records).filter((c) => !BASE_CATS.includes(c))).forEach((c) => {
       const rs = records.filter((r) => r.category === c);
       const f = rs.filter((r) => r.correct && r.attempts <= 1).length;
       byCat[c] = { n: rs.length, first: f, solved: rs.filter((r) => r.correct).length, rate: rs.length ? f / rs.length : null };
@@ -58,6 +70,10 @@ const Analytics = (() => {
     return { total, first, retry, unsolved, wrong: total - first, rate: total ? first / total : null, avgSec, byCat, hard, wrongList };
   }
 
+  function fracText(x) {
+    for (let d = 2; d <= 200; d++) { const n = Math.round(x * d); if (Math.abs(n / d - x) < 1e-9) return n + "/" + d; }
+    return MG.fmt(x);
+  }
   const pct = (x) => (x == null ? "-" : Math.round(x * 100) + "%");
   function stars(rate) {
     if (rate == null) return "";
@@ -71,7 +87,7 @@ const Analytics = (() => {
     const out = [];
     const L = st.byCat["비례식"], B = st.byCat["비례배분"];
     if (st.total === 0) {
-      if (role === "tagger") out.push("이번 판에는 술래였어요! 다음 판에 학생이 되면 미션 장치를 찾아 비례 문제에 도전해 봐요.");
+      if (role === "tagger") out.push("이번 판에는 술래였어요! 다음 판에 학생이 되면 미션 장치를 찾아 수학 문제에 도전해 봐요.");
       else out.push("이번 판에는 문제를 풀지 않았어요. 다음 판에는 미션 장치를 찾아 도전해 봐요!");
       return out;
     }
@@ -79,12 +95,19 @@ const Analytics = (() => {
     else if (L.n && L.rate < 0.6) out.push("비례식 문제를 한 번 더 연습해보세요. 앞의 수가 몇 배가 되었는지 먼저 찾아보면 쉬워져요.");
     if (B.n && B.rate >= 0.8) out.push("비례배분을 정확하게 해냈어요!");
     else if (B.n && B.rate < 0.6) out.push("비례배분 문제를 한 번 더 연습해보세요. 전체를 비의 합만큼 나누는 것부터 시작해요.");
+    // 다른 단원
+    Object.keys(st.byCat).filter((c) => !BASE_CATS.includes(c)).forEach((c) => {
+      const x = st.byCat[c];
+      if (!x.n) return;
+      if (x.rate >= 0.8) out.push(`「${c}」 문제를 아주 잘 해결했어요!`);
+      else if (x.rate < 0.6) out.push(`「${c}」 문제를 한 번 더 연습해 보세요. 틀린 문제의 풀이를 아래에서 확인할 수 있어요.`);
+    });
     // 생활 속 상황 문제를 한 번에 맞힌 적이 있으면
     if (records.some((r) => r.correct && r.attempts <= 1 && LIFE_TYPES.includes(r.type))) out.push("생활 속 비례 관계를 잘 찾아냈어요.");
     if (st.retry > 0) out.push(`힌트를 보고 끝까지 해결한 문제가 ${st.retry}개 있어요. 포기하지 않는 모습이 멋져요!`);
     if (st.hard) out.push(`「${typeName(st.hard.type)}」 유형을 다시 한번 살펴보면 좋겠어요.`);
-    if (role === "saboteur" && st.first + st.retry > 0) out.push("방해꾼이면서도 가짜 미션에서 비례 문제를 해결했어요! 🎭");
-    if (!out.length) out.push("미션을 해결하며 비례 관계를 잘 사용했어요.");
+    if (role === "saboteur" && st.first + st.retry > 0) out.push("방해꾼이면서도 가짜 미션에서 수학 문제를 해결했어요! 🎭");
+    if (!out.length) out.push("미션을 해결하며 수학 문제를 잘 풀었어요.");
     return out;
   }
 
@@ -114,7 +137,8 @@ const Analytics = (() => {
     if (st.unsolved) sub.push(`시간 초과 ${st.unsolved}개`);
     $("#rs-sub").textContent = sub.length ? "오답 가운데 " + sub.join(" · ") : "";
 
-    $("#rs-cats").innerHTML = ["비례식", "비례배분"].map((c) => {
+    const shown = catsOf(recs);
+    $("#rs-cats").innerHTML = (shown.length ? shown : BASE_CATS).map((c) => {
       const x = st.byCat[c];
       return `<div class="rs-cat"><div class="rs-cat-name">${c}</div>` +
         (x.n ? `<div class="rs-stars">${stars(x.rate)}</div><div class="rs-cat-num">${pct(x.rate)} <small>(${x.first}/${x.n})</small></div>`
@@ -132,9 +156,11 @@ const Analytics = (() => {
       box.innerHTML = st.wrongList.map((r) => {
         const q = QUESTIONS.find((x) => x.id === r.qid);
         if (!q) return "";
-        const ans = Array.isArray(q.answer) ? q.answer.map((a) => MG.fmt(a) + q.unit).join(" / ") : MG.fmt(q.answer) + q.unit;
+        const ans = q.choices ? `${q.answer}번 ${q.choices[q.answer - 1]}`
+          : Array.isArray(q.answer) ? q.answer.map((a) => MG.fmt(a) + q.unit).join(" / ")
+          : (q.frac && !Number.isInteger(q.answer) ? fracText(q.answer) : MG.fmt(q.answer)) + q.unit;
         const state = r.correct ? `${r.attempts}번 만에 해결` : "시간 초과";
-        return `<div class="rs-q"><div class="rs-q-head"><b>${MG.esc(typeName(q.missionType))}</b><span>${state}</span></div>
+        return `<div class="rs-q"><div class="rs-q-head"><b>${MG.esc(q.pack ? q.category : typeName(q.missionType))}</b><span>${state}</span></div>
           <div class="rs-q-text">${MG.esc(q.question).replace(/\n/g, "<br>")}</div>
           <div class="rs-q-ans">정답: <b>${MG.esc(ans)}</b></div>
           <div class="rs-q-exp">💡 ${MG.esc(q.explanation)}</div></div>`;
@@ -160,11 +186,9 @@ const Analytics = (() => {
   function renderTeacher(room) {
     const list = people(room);
     const rows = list.map((p) => {
-      const L = p.st.byCat["비례식"], B = p.st.byCat["비례배분"];
       return `<tr>
         <td class="nm">${MG.esc(p.nick)}${p.role !== "student" ? ` <span class="tag-sab ${p.role}">${Roles.label(p.role)}</span>` : ""}</td>
-        <td>${L.n ? `${L.first}/${L.n}` : "-"}</td>
-        <td>${B.n ? `${B.first}/${B.n}` : "-"}</td>
+        <td class="cats">${MG.esc(catLine(p.st)) || "-"}</td>
         <td>${pct(p.st.rate)}</td>
         <td>${p.st.retry + p.st.first}/${p.st.total}</td>
         <td>${p.st.avgSec ? Math.round(p.st.avgSec) + "초" : "-"}</td>
@@ -174,9 +198,10 @@ const Analytics = (() => {
     // 반 전체 요약: 가장 많이 틀린 유형
     const all = list.flatMap((p) => p.recs);
     const cls = stats(all);
-    $("#tr-summary").innerHTML = `반 전체 <b>${all.length}</b>문제 · 한 번에 정답률 <b>${pct(cls.rate)}</b> · 비례식 ${pct(cls.byCat["비례식"].rate)} · 비례배분 ${pct(cls.byCat["비례배분"].rate)}` +
+    const catRates = Object.keys(cls.byCat).filter((c) => cls.byCat[c].n).map((c) => `${MG.esc(c)} ${pct(cls.byCat[c].rate)}`).join(" · ");
+    $("#tr-summary").innerHTML = `반 전체 <b>${all.length}</b>문제 · 한 번에 정답률 <b>${pct(cls.rate)}</b>${catRates ? " · " + catRates : ""}` +
       (cls.hard ? ` · 가장 어려워한 유형: <b>${MG.esc(typeName(cls.hard.type))}</b>` : "");
-    $("#tr-body").innerHTML = rows || '<tr><td colspan="7" class="muted">아직 기록이 없어요.</td></tr>';
+    $("#tr-body").innerHTML = rows || '<tr><td colspan="6" class="muted">아직 기록이 없어요.</td></tr>';
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -219,10 +244,9 @@ const Analytics = (() => {
   }
   // 학생별 요약
   function summaryRows(room) {
-    const rows = [["닉네임", "역할", "비례식(한 번에 정답/문제)", "비례배분(한 번에 정답/문제)", "한 번에 정답률", "해결한 문제/전체", "평균 풀이 시간(초)", "오답이 많았던 유형"]];
+    const rows = [["닉네임", "역할", "단원별(한 번에 정답/문제)", "한 번에 정답률", "해결한 문제/전체", "평균 풀이 시간(초)", "오답이 많았던 유형"]];
     people(room).forEach((p) => {
-      const L = p.st.byCat["비례식"], B = p.st.byCat["비례배분"];
-      rows.push([p.nick, Roles.label(p.role), `${L.first}/${L.n}`, `${B.first}/${B.n}`,
+      rows.push([p.nick, Roles.label(p.role), catLine(p.st),
         p.st.rate == null ? "" : Math.round(p.st.rate * 100) + "%", `${p.st.first + p.st.retry}/${p.st.total}`,
         p.st.avgSec ? Math.round(p.st.avgSec) : "", p.st.hard ? typeName(p.st.hard.type) : ""]);
     });
