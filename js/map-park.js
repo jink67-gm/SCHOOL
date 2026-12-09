@@ -109,10 +109,10 @@ GameMap.registerMap("park", (() => {
       flume:    [{ x: 1030, y: 330 }, { x: 1610, y: 180 }, { x: 1300, y: 430 }],
       coaster:  [{ x: 1900, y: 460 }, { x: 2650, y: 520 }, { x: 2300, y: 600 }],
       carousel: [{ x: 140, y: 860 },  { x: 520, y: 1180 }, { x: 620, y: 940 }],
-      cotton:   [{ x: 2200, y: 870 }, { x: 2690, y: 1000 }, { x: 2380, y: 1150 }],
+      cotton:   [{ x: 2200, y: 870 }, { x: 2690, y: 1000 }, { x: 2600, y: 1150 }],
       food:     [{ x: 200, y: 1790 }, { x: 800, y: 1560 }, { x: 440, y: 1600 }],
       ticket:   [{ x: 1140, y: 1530 }, { x: 1660, y: 1540 }, { x: 1040, y: 1720 }],
-      souvenir: [{ x: 2040, y: 1540 }, { x: 2700, y: 1560 }, { x: 2360, y: 1750 }],
+      souvenir: [{ x: 2040, y: 1540 }, { x: 2700, y: 1560 }, { x: 2160, y: 1760 }],
     };
     return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, COURTYARDS: [], SPAWN: { x: 1380, y: 960, rad: 140 } };
   }
