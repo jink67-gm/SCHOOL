@@ -10,7 +10,8 @@
 const MAP_LIST = [
   { id: "school", name: "멈춰버린 학교", short: "학교", icon: "🏫" },
   { id: "island", name: "무인도 탈출", short: "무인도", icon: "🏝️" },
-  { id: "park", name: "멈춰버린 놀이공원", short: "놀이공원", icon: "🎡" },
+  // hidden: true → 선생님 맵 고르기에 안 보임 (준비 중). 공개하려면 hidden: false 로
+  { id: "park", name: "멈춰버린 놀이공원", short: "놀이공원", icon: "🎡", hidden: true },
 ];
 const DEFAULT_MAP = "school";
 

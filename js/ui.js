@@ -134,7 +134,7 @@ const UI = (() => {
     row.appendChild(lab);
     const box = document.createElement("div");
     box.className = "map-cards";
-    MAP_LIST.forEach((m) => {
+    MAP_LIST.filter((m) => !m.hidden || m.id === cur || DEBUG_MODE).forEach((m) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "map-card" + (m.id === cur ? " on" : "");
