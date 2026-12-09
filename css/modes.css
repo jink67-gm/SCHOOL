@@ -204,3 +204,6 @@ body.sabotage-open .ability-bar { display: flex !important; }
 .chip:disabled:not(.on)[title] { opacity: .3; text-decoration: line-through; }
 .invite-btns { grid-template-columns: 1fr 1fr; }
 .invite-btns #btn-copy-code { grid-column: 1 / span 2; }
+/* 출제 단원: 두 칸을 모두 쓰고 한 줄에 단원 하나씩 */
+.sum-row.sum-list { grid-column: 1 / -1; align-items: flex-start; justify-content: flex-start; gap: 18px; }
+.sum-row.sum-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; text-align: left; font-weight: 700; }

@@ -177,6 +177,20 @@ const UI = (() => {
     return row;
   }
 
+  // 대기방 「이번 게임 설정」용: 한 줄에 하나씩 (학기 전체를 고르면 「6-2 전체」 한 줄로)
+  function unitsLines(units) {
+    const list = normalizeUnits(units);
+    const out = [];
+    ["6-1", "6-2"].forEach((sem) => {
+      const ids = UNIT_LIST.filter((u) => u.sem === sem).map((u) => u.id);
+      const picked = ids.filter((id) => list.includes(id));
+      if (!picked.length) return;
+      if (picked.length === ids.length) out.push(`${sem} 전체 (${ids.length}단원)`);
+      else picked.forEach((id) => { const u = UNIT_INFO(id); out.push(`${u.sem} ${u.icon} ${u.name}`); });
+    });
+    return out;
+  }
+
   function unitsText(units) {
     const list = normalizeUnits(units);
     for (const sem of ["6-1", "6-2"]) {
@@ -194,7 +208,7 @@ const UI = (() => {
     const mode = GameModeManager.get(s);
     const diff = { 1: "쉬움", 2: "보통", 3: "어려움" }[s.difficulty] || "보통";
     const items = [
-      ["출제 단원", unitsText(s.units)],
+      ["출제 단원", unitsLines(s.units)],
       ["게임 시간", s.gameMinutes + "분"], ["학생당 미션", s.missionCount + "개"], ["문제 난이도", diff],
     ];
     if (mode.id === GAME_MODES.FREEZE_TAG) {
@@ -271,7 +285,9 @@ const UI = (() => {
 
     // 이번 게임 설정 (모두 읽기만)
     const sum = $("#lobby-settings");
-    sum.innerHTML = settingsSummary(settings, isTeacher, ids.length).map(([k, v]) => `<div class="sum-row"><span>${MG.esc(k)}</span><b>${MG.esc(String(v))}</b></div>`).join("");
+    sum.innerHTML = settingsSummary(settings, isTeacher, ids.length).map(([k, v]) => Array.isArray(v)
+      ? `<div class="sum-row sum-list"><span>${MG.esc(k)}</span><ul>${v.map((x) => `<li>${MG.esc(x)}</li>`).join("")}</ul></div>`
+      : `<div class="sum-row"><span>${MG.esc(k)}</span><b>${MG.esc(String(v))}</b></div>`).join("");
     $("#lobby-settings-title").textContent = "이번 게임 설정";
 
     // 교사 버튼 · 시작 조건
