@@ -62,37 +62,47 @@ GameMap.registerMap("park", (() => {
     const F = (type, x1, y1, x2, y2, solid = true, extra = {}) => FURNITURE.push({ type, ...R(x1, y1, x2, y2), solid, ...extra });
     const T = (type, cx, cy, r = 18, solid = true, extra = {}) => F(type, cx - r, cy - r, cx + r, cy + r, solid, extra);
 
+    // 보이지 않는 벽 (큰 놀이기구는 그림 하나 + 충돌 상자 여러 개)
+    const BLOCK = (x1, y1, x2, y2) => F("block", x1, y1, x2, y2, true);
+
     // 중앙 광장 (긴급회의 · 시작 위치)
     F("infoBooth", 1340, 920, 1420, 1000);
     F("bench", 1120, 790, 1220, 820); F("bench", 1540, 790, 1640, 820);
     F("bench", 1120, 1110, 1220, 1140); F("bench", 1540, 1110, 1640, 1140);
     T("lamp", 1110, 960, 10); T("lamp", 1650, 960, 10);
     F("balloonCart", 1560, 1000, 1620, 1060);
+    F("bunting", 1090, 770, 1670, 770, false, { sag: 34 });
+    F("bunting", 1090, 1150, 1670, 1150, false, { sag: 34 });
     // 관람차
     F("ferrisWheel", 230, 150, 530, 450);
     F("queue", 560, 240, 740, 300, false);
     T("flowerPot", 600, 480, 18);
-    // 후룸라이드
-    F("flume", 1040, 110, 1520, 200);
-    F("splash", 1410, 240, 1530, 340);
-    F("logBoat", 1100, 250, 1200, 300);
-    // 롤러코스터
-    F("coasterTrack", 1990, 120, 2680, 360, false);
-    F("coasterStation", 2060, 400, 2260, 480);
-    [[2120, 190], [2340, 140], [2560, 200], [2440, 320]].forEach(([x, y]) => T("pillar", x, y, 12));
-    F("coasterCar", 2420, 420, 2560, 470, true);
+    // 후룸라이드 (물길 · 낙하 · 물보라 연못 · 탑승장)
+    F("flumeRide", 1020, 95, 1560, 370, false);
+    BLOCK(1030, 105, 1500, 170); BLOCK(1440, 170, 1500, 265); BLOCK(1380, 265, 1515, 355);
+    BLOCK(1240, 285, 1380, 330); BLOCK(1090, 255, 1240, 335);
+    // 롤러코스터 (트랙은 머리 위 · 기둥과 탑승장만 막힘)
+    const TRACK = [[2040, 300], [2060, 190], [2200, 140], [2420, 130], [2600, 150], [2660, 240], [2620, 330], [2520, 340],
+                   [2440, 280], [2360, 220], [2280, 260], [2300, 340], [2420, 380], [2580, 400], [2640, 470], [2540, 510],
+                   [2300, 500], [2140, 470], [2060, 420]];
+    F("coasterRide", 1960, 100, 2700, 560, false, { track: TRACK, loop: [2520, 250, 58, 46], train: 3 });
+    F("coasterStation", 2100, 430, 2280, 510);
+    [[2060, 190], [2300, 135], [2540, 140], [2660, 240], [2360, 220], [2300, 340], [2580, 400], [2600, 500], [2060, 330]]
+      .forEach(([x, y]) => T("pillar", x, y, 10));
+    F("queue", 1980, 520, 2100, 552, false);
     // 회전목마
     F("carousel", 220, 880, 460, 1120);
     T("flowerPot", 520, 860, 18); T("flowerPot", 140, 1180, 18);
     // 솜사탕 가게
-    F("cottonStand", 2300, 850, 2480, 930);
+    F("cottonCart", 2290, 840, 2490, 940);
     T("cottonSign", 2560, 860, 30);
     F("parasolTable", 2220, 1060, 2290, 1130); F("parasolTable", 2480, 1060, 2550, 1130);
-    // 푸드코트
-    F("foodStall", 200, 1470, 400, 1540, true, { c: "#e5484d", label: "핫도그" });
-    F("foodStall", 470, 1470, 680, 1540, true, { c: "#3e7bfa", label: "음료" });
+    // 푸드코트 (핫도그 · 음료 가게 모형)
+    F("hotdogStand", 200, 1455, 400, 1545);
+    F("drinkStand", 470, 1455, 680, 1545);
     F("parasolTable", 270, 1640, 340, 1710); F("parasolTable", 520, 1660, 590, 1730);
     T("trash", 700, 1580, 14);
+    F("bunting", 170, 1600, 710, 1600, false, { sag: 28 });
     // 매표소
     F("ticketBooth", 1300, 1570, 1500, 1650);
     F("turnstile", 1180, 1680, 1230, 1720); F("turnstile", 1570, 1680, 1620, 1720);
@@ -102,6 +112,9 @@ GameMap.registerMap("park", (() => {
     F("teddy", 2500, 1640, 2580, 1720);
     F("balloons", 2160, 1640, 2220, 1700, false);
     T("trash", 2080, 1660, 14);
+    // 산책로 가로등 (지나갈 수 있음)
+    [[880, 290], [1760, 320], [830, 980], [1900, 980], [1380, 1300], [370, 650], [2470, 680], [920, 1650], [1900, 1650], [2400, 1240], [1300, 600]]
+      .forEach(([x, y]) => T("lampPost", x, y, 10, false));
 
     // 미션 장치 위치 (장소마다 3곳)
     const DEVICE_SPOTS = {
@@ -340,13 +353,302 @@ GameMap.registerMap("park", (() => {
     const shadow = (rx, ry) => { g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(cx + 4, cy + 8, rx, ry, 0, 0, 7); g.fill(); };
     const COLORS = ["#e5484d", "#ffd23f", "#3e7bfa", "#39d98a", "#b388ff", "#ff9f43"];
     switch (f.type) {
-      case "infoBooth":
-        shadow(48, 40);
-        g.fillStyle = "#ffffff"; g.beginPath(); g.arc(cx, cy, 40, 0, 7); g.fill();
-        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#e5484d" : "#ffffff"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 40, (i / 8) * Math.PI * 2, ((i + 1) / 8) * Math.PI * 2); g.closePath(); g.fill(); }
-        g.fillStyle = "#1c7ed6"; g.beginPath(); g.arc(cx, cy, 20, 0, 7); g.fill();
-        g.fillStyle = "#fff"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("i", cx, cy + 1);
+      // ════════ 보이지 않는 벽 ════════
+      case "block": return true;
+
+      // ════════ 만국기 줄 (두 점 사이 늘어진 줄 + 삼각 깃발) ════════
+      case "bunting": {
+        const x1 = f.x, x2 = f.x + f.w, yy = f.y, sag = f.sag || 30;
+        const pt = (t) => [x1 + (x2 - x1) * t, yy + Math.sin(Math.PI * t) * sag];
+        g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 1.5;
+        g.beginPath(); for (let i = 0; i <= 40; i++) { const [px, py] = pt(i / 40); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+        const n = Math.max(6, Math.round((x2 - x1) / 34));
+        for (let i = 1; i < n; i++) {
+          const [px, py] = pt(i / n);
+          g.fillStyle = COLORS[i % COLORS.length];
+          g.beginPath(); g.moveTo(px - 8, py); g.lineTo(px + 8, py); g.lineTo(px, py + 16); g.closePath(); g.fill();
+        }
         return true;
+      }
+
+      // ════════ 가로등 ════════
+      case "lampPost":
+        g.fillStyle = "rgba(255,230,150,0.18)"; g.beginPath(); g.arc(cx, cy, 34, 0, 7); g.fill();
+        g.fillStyle = "rgba(0,0,0,0.3)"; g.beginPath(); g.ellipse(cx + 6, cy + 10, 10, 5, 0, 0, 7); g.fill();
+        g.fillStyle = "#2f3540"; g.beginPath(); g.arc(cx, cy, 9, 0, 7); g.fill();
+        g.fillStyle = "#fff3b0"; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.arc(cx - 2, cy - 2, 2, 0, 7); g.fill();
+        return true;
+
+      // ════════ 안내센터 (육각 지붕 키오스크 + 깃발) ════════
+      case "infoBooth": {
+        shadow(50, 42);
+        const hex = (r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i / 6) * Math.PI * 2; i ? g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); };
+        hex(46); g.fillStyle = "#f1eee6"; g.fill();
+        for (let i = 0; i < 6; i++) {
+          const a1 = Math.PI / 6 + (i / 6) * Math.PI * 2, a2 = a1 + Math.PI / 3;
+          g.fillStyle = i % 2 ? "#e5484d" : "#ffffff";
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1) * 42, cy + Math.sin(a1) * 42); g.lineTo(cx + Math.cos(a2) * 42, cy + Math.sin(a2) * 42); g.closePath(); g.fill();
+        }
+        g.strokeStyle = "#c23a3e"; g.lineWidth = 2; hex(42); g.stroke();
+        g.fillStyle = "#1c7ed6"; g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.fill();
+        g.fillStyle = "#fff"; g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("i", cx, cy + 1);
+        g.strokeStyle = "#8a919c"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - 16); g.lineTo(cx, cy - 46); g.stroke();
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(cx, cy - 46); g.lineTo(cx + 18, cy - 40); g.lineTo(cx, cy - 34); g.fill();
+        return true;
+      }
+
+      // ════════ 관람차 (받침 다리 · 바퀴살 · 지붕 달린 곤돌라 · 전구) ════════
+      case "ferrisWheel": {
+        const R0 = Math.min(w, h) / 2 - 18, hub = [cx, cy - 6];
+        // 바닥 그림자 · 받침대
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.ellipse(cx + 10, cy + 14, R0 + 8, R0 * 0.9, 0, 0, 7); g.fill();
+        g.fillStyle = "#c9ced6"; roundRect(g, cx - 70, y + h - 34, 140, 26, 8); g.fill();
+        g.fillStyle = "#e5484d"; roundRect(g, cx - 64, y + h - 30, 128, 10, 4); g.fill();
+        // A자 다리
+        g.strokeStyle = "#8a919c"; g.lineWidth = 9; g.lineCap = "round";
+        g.beginPath(); g.moveTo(hub[0], hub[1]); g.lineTo(cx - 60, y + h - 24); g.moveTo(hub[0], hub[1]); g.lineTo(cx + 60, y + h - 24); g.stroke();
+        // 바퀴 테 (이중) · 바퀴살
+        g.strokeStyle = "#e9edf2"; g.lineWidth = 6;
+        [R0, R0 - 14].forEach((r) => { g.beginPath(); g.arc(hub[0], hub[1], r, 0, 7); g.stroke(); });
+        g.lineWidth = 2;
+        for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; g.beginPath(); g.moveTo(hub[0], hub[1]); g.lineTo(hub[0] + Math.cos(a) * R0, hub[1] + Math.sin(a) * R0); g.stroke(); }
+        // 테두리 전구
+        for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; g.fillStyle = i % 2 ? "#fff3b0" : "#ffd23f"; g.beginPath(); g.arc(hub[0] + Math.cos(a) * (R0 - 7), hub[1] + Math.sin(a) * (R0 - 7), 2.4, 0, 7); g.fill(); }
+        // 곤돌라 (항상 아래로 매달림)
+        g.lineCap = "butt";
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2, px = hub[0] + Math.cos(a) * R0, py = hub[1] + Math.sin(a) * R0;
+          g.strokeStyle = "#8a919c"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.lineTo(px, py + 8); g.stroke();
+          g.fillStyle = "rgba(0,0,0,0.25)"; roundRect(g, px - 13, py + 10, 28, 24, 7); g.fill();
+          g.fillStyle = COLORS[i % COLORS.length]; roundRect(g, px - 14, py + 6, 28, 24, 7); g.fill();
+          g.fillStyle = "rgba(255,255,255,0.85)"; roundRect(g, px - 10, py + 12, 20, 9, 3); g.fill();
+          g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(px - 14, py + 6, 28, 4);
+        }
+        // 가운데 축
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(hub[0], hub[1], 18, 0, 7); g.fill();
+        g.fillStyle = "#e5484d"; g.beginPath(); g.arc(hub[0], hub[1], 9, 0, 7); g.fill();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.arc(hub[0] - 3, hub[1] - 3, 3, 0, 7); g.fill();
+        return true;
+      }
+
+      // ════════ 후룸라이드 (오르막 물길 → 급경사 낙하 → 물보라 연못 → 돌아오는 물길 → 탑승장) ════════
+      case "flumeRide": {
+        const trough = (pts, wd) => {          // 콘크리트 물길 + 흐르는 물
+          const line = () => { g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); };
+          g.lineJoin = "round"; g.lineCap = "round";
+          g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = wd + 8; g.save(); g.translate(5, 7); line(); g.stroke(); g.restore();
+          g.strokeStyle = "#b9bec6"; g.lineWidth = wd + 6; line(); g.stroke();
+          g.strokeStyle = "#2f8fc9"; g.lineWidth = wd - 8; line(); g.stroke();
+          g.strokeStyle = "rgba(160,230,255,0.8)"; g.lineWidth = 3; g.setLineDash([14, 16]); line(); g.stroke(); g.setLineDash([]);
+          g.lineCap = "butt";
+        };
+        // 바위와 폭포 장식
+        [[1050, 300, 26], [1520, 120, 22], [1540, 330, 18]].forEach(([rx, ry, rr]) => {
+          g.fillStyle = "#7d838c"; g.beginPath(); g.ellipse(rx, ry, rr, rr * 0.8, 0.3, 0, 7); g.fill();
+          g.fillStyle = "rgba(255,255,255,0.15)"; g.beginPath(); g.ellipse(rx - 5, ry - 5, rr * 0.4, rr * 0.3, 0.3, 0, 7); g.fill();
+        });
+        // 오르막 물길 (탑승장 → 위쪽 → 오른쪽)
+        trough([[1165, 255], [1065, 255], [1065, 138], [1470, 138]], 54);
+        // 오르막 체인 표시
+        g.strokeStyle = "#5c6370"; g.lineWidth = 2;
+        for (let yy = 150; yy < 250; yy += 10) { g.beginPath(); g.moveTo(1058, yy); g.lineTo(1072, yy); g.stroke(); }
+        // 급경사 낙하 (오른쪽에서 아래로)
+        const dropX = 1470;
+        g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(dropX - 22 + 5, 140 + 7, 48, 130);
+        const grd = g.createLinearGradient(0, 140, 0, 270);
+        grd.addColorStop(0, "#2f8fc9"); grd.addColorStop(1, "#a8ecff");
+        g.fillStyle = "#b9bec6"; g.fillRect(dropX - 28, 138, 56, 132);
+        g.fillStyle = grd; g.fillRect(dropX - 20, 138, 40, 132);
+        g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 2;
+        for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(dropX - 14 + i * 9, 170); g.lineTo(dropX - 14 + i * 9, 262); g.stroke(); }
+        g.fillStyle = "#ffd23f"; g.font = "bold 13px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.save(); g.translate(dropX + 38, 205); g.rotate(Math.PI / 2); g.fillText("SPLASH!", 0, 0); g.restore();
+        // 물보라 연못
+        const px0 = 1448, py0 = 312;
+        g.fillStyle = "#b9bec6"; g.beginPath(); g.ellipse(px0, py0, 70, 46, 0, 0, 7); g.fill();
+        const pg = g.createRadialGradient(px0 - 10, py0 - 10, 8, px0, py0, 64);
+        pg.addColorStop(0, "#d6f6ff"); pg.addColorStop(0.5, "#4cc9f0"); pg.addColorStop(1, "#2f8fc9");
+        g.fillStyle = pg; g.beginPath(); g.ellipse(px0, py0, 62, 38, 0, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.9)";
+        [[-10, -22, 9], [12, -26, 7], [24, -12, 6], [-26, -10, 6], [2, -8, 5]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(px0 + dx, py0 + dy, r, 0, 7); g.fill(); });
+        // 돌아오는 물길 (연못 → 탑승장)
+        trough([[1388, 308], [1250, 308]], 40);
+        // 탑승장 (지붕)
+        g.fillStyle = "rgba(0,0,0,0.25)"; roundRect(g, 1096, 262, 150, 78, 8); g.fill();
+        g.fillStyle = "#8a5a2e"; roundRect(g, 1090, 256, 150, 78, 8); g.fill();
+        for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#1c7ed6"; g.fillRect(1090 + i * 25, 256, 25, 22); }
+        g.fillStyle = "#ffffff"; g.font = "bold 15px 'Jua', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("탑승장", 1165, 304);
+        // 통나무 보트 (물길 위)
+        const log = (lx, ly, rot) => {
+          g.save(); g.translate(lx, ly); g.rotate(rot);
+          g.fillStyle = "rgba(0,0,0,0.25)"; roundRect(g, -30 + 3, -13 + 4, 60, 26, 12); g.fill();
+          g.fillStyle = "#8a5a2e"; roundRect(g, -30, -13, 60, 26, 12); g.fill();
+          g.fillStyle = "#b07a4f"; roundRect(g, -24, -8, 48, 16, 7); g.fill();
+          g.fillStyle = "#5b3a1c"; [-10, 6].forEach((sx) => g.fillRect(sx, -8, 3, 16));
+          g.fillStyle = "#6e4a28"; g.beginPath(); g.arc(30, 0, 6, 0, 7); g.fill();
+          g.restore();
+        };
+        log(1240, 138, 0); log(1380, 138, 0); log(1065, 200, Math.PI / 2); log(1310, 308, Math.PI);
+        return true;
+      }
+
+      // ════════ 롤러코스터 (닫힌 트랙 · 침목 · 두 레일 · 수직 루프 · 열차) ════════
+      case "coasterRide": {
+        const P = f.track, n = P.length;
+        // 닫힌 캣멀-롬 곡선으로 부드럽게
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+          for (let t = 0; t < 1; t += 0.05) {
+            const t2 = t * t, t3 = t2 * t;
+            const fx = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+            pts.push([fx(p0[0], p1[0], p2[0], p3[0]), fx(p0[1], p1[1], p2[1], p3[1])]);
+          }
+        }
+        const norm = (i) => { const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length]; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L, dx / L, dy / L]; };
+        const poly = (off, close = true) => { g.beginPath(); pts.forEach((p, i) => { const [nx, ny] = norm(i); const X = p[0] + nx * off, Y = p[1] + ny * off; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); if (close) g.closePath(); };
+        // 그림자 (트랙이 높이 떠 있음)
+        g.save(); g.translate(14, 18); g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = 22; poly(0); g.stroke(); g.restore();
+        // 침목
+        g.strokeStyle = "#7a5332"; g.lineWidth = 4;
+        pts.forEach((p, i) => { if (i % 2) return; const [nx, ny] = norm(i); g.beginPath(); g.moveTo(p[0] - nx * 13, p[1] - ny * 13); g.lineTo(p[0] + nx * 13, p[1] + ny * 13); g.stroke(); });
+        // 레일 두 줄 + 가운데 등뼈
+        g.strokeStyle = "#e5484d"; g.lineWidth = 6; poly(0); g.stroke();
+        g.strokeStyle = "#d9dde3"; g.lineWidth = 3.5; poly(-9); g.stroke(); poly(9); g.stroke();
+        // 수직 루프 (위에서 보면 길쭉한 고리)
+        if (f.loop) {
+          const [lx, ly, rx, ry] = f.loop;
+          g.save(); g.translate(12, 16); g.strokeStyle = "rgba(0,0,0,0.2)"; g.lineWidth = 20; g.beginPath(); g.ellipse(lx, ly, rx, ry, 0, 0, 7); g.stroke(); g.restore();
+          g.strokeStyle = "#7a5332"; g.lineWidth = 3;
+          for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; g.beginPath(); g.moveTo(lx + Math.cos(a) * (rx - 12), ly + Math.sin(a) * (ry - 12)); g.lineTo(lx + Math.cos(a) * (rx + 12), ly + Math.sin(a) * (ry + 12)); g.stroke(); }
+          g.strokeStyle = "#ffd23f"; g.lineWidth = 6; g.beginPath(); g.ellipse(lx, ly, rx, ry, 0, 0, 7); g.stroke();
+          g.strokeStyle = "#d9dde3"; g.lineWidth = 3; [-9, 9].forEach((o) => { g.beginPath(); g.ellipse(lx, ly, rx + o, ry + o, 0, 0, 7); g.stroke(); });
+        }
+        // 열차 (4칸 · 트랙 방향으로)
+        const start = Math.floor(pts.length * 0.12);
+        for (let k = 0; k < 4; k++) {
+          const i = (start - k * 3 + pts.length) % pts.length, p = pts[i], [, , tx, ty] = norm(i);
+          g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(ty, tx));
+          g.fillStyle = "rgba(0,0,0,0.3)"; roundRect(g, -14 + 4, -12 + 6, 28, 24, 6); g.fill();
+          g.fillStyle = COLORS[k % 4]; roundRect(g, -14, -12, 28, 24, 6); g.fill();
+          g.fillStyle = "#2a3140"; roundRect(g, -8, -8, 16, 16, 4); g.fill();
+          g.fillStyle = "#f5c99b"; g.beginPath(); g.arc(-1, -3, 3.5, 0, 7); g.arc(-1, 4, 3.5, 0, 7); g.fill();
+          if (k === 0) { g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(14, -10); g.lineTo(22, 0); g.lineTo(14, 10); g.closePath(); g.fill(); }
+          g.restore();
+        }
+        return true;
+      }
+      case "coasterStation": {
+        shadow(w / 2, h / 2.4);
+        g.fillStyle = "#2a5bc0"; roundRect(g, x, y, w, h, 8); g.fill();
+        for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#3e7bfa"; g.fillRect(x + i * (w / 9), y, w / 9, 18); }
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(x, y + 18, w, 4);
+        g.fillStyle = "#ffffff"; g.font = "bold 17px 'Jua', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🎢 탑승장", cx, cy + 10);
+        return true;
+      }
+
+      // ════════ 회전목마 (원형 무대 · 기둥에 꽂힌 말 · 거울 기둥 · 물결 지붕 테두리 · 전구) ════════
+      case "carousel": {
+        const R0 = Math.min(w, h) / 2 - 2;
+        shadow(R0, R0 * 0.85);
+        // 바깥 계단 · 나무 무대
+        g.fillStyle = "#d9c7a0"; g.beginPath(); g.arc(cx, cy, R0, 0, 7); g.fill();
+        g.fillStyle = "#b07a4f"; g.beginPath(); g.arc(cx, cy, R0 - 8, 0, 7); g.fill();
+        g.strokeStyle = "#8a5a2e"; g.lineWidth = 1.5;
+        for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34); g.lineTo(cx + Math.cos(a) * (R0 - 8), cy + Math.sin(a) * (R0 - 8)); g.stroke(); }
+        // 물결 지붕 테두리 (반투명 · 아래가 보이게)
+        for (let i = 0; i < 24; i++) {
+          const a1 = (i / 24) * Math.PI * 2, a2 = ((i + 1) / 24) * Math.PI * 2;
+          g.fillStyle = i % 2 ? "rgba(229,72,77,0.55)" : "rgba(255,255,255,0.55)";
+          g.beginPath(); g.arc(cx, cy, R0 - 8, a1, a2); g.arc(cx, cy, R0 - 22, a2, a1, true); g.closePath(); g.fill();
+          const am = (a1 + a2) / 2;
+          g.beginPath(); g.arc(cx + Math.cos(am) * (R0 - 8), cy + Math.sin(am) * (R0 - 8), 6, 0, 7); g.fill();
+        }
+        // 전구
+        for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; g.fillStyle = i % 2 ? "#fff3b0" : "#ffd23f"; g.beginPath(); g.arc(cx + Math.cos(a) * (R0 - 15), cy + Math.sin(a) * (R0 - 15), 2.2, 0, 7); g.fill(); }
+        // 말 (두 줄 · 원을 따라 같은 방향으로 달림)
+        const horse = (hx, hy, ang, body) => {
+          g.save(); g.translate(hx, hy); g.rotate(ang);
+          g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(3, 4, 15, 7, 0, 0, 7); g.fill();
+          g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, 15, 7, 0, 0, 7); g.fill();              // 몸
+          g.beginPath(); g.ellipse(15, 0, 7, 4, 0, 0, 7); g.fill();                                 // 목
+          g.beginPath(); g.ellipse(22, 0, 6, 4.5, 0, 0, 7); g.fill();                               // 머리
+          g.fillStyle = "#ffd23f"; g.fillRect(13, -4, 4, 8);                                         // 갈기
+          g.strokeStyle = "#ffd23f"; g.lineWidth = 3; g.beginPath(); g.moveTo(-15, 0); g.quadraticCurveTo(-21, 4, -23, 0); g.stroke(); // 꼬리
+          g.fillStyle = "#e5484d"; g.fillRect(-5, -7, 9, 14);                                        // 안장
+          g.fillStyle = "#e9c46a"; g.beginPath(); g.arc(-1, 0, 3, 0, 7); g.fill();                   // 금색 기둥
+          g.restore();
+        };
+        const BODY = ["#ffffff", "#f4e3c1", "#c8b6ff", "#ffffff", "#ffc2dc", "#a0e7ff"];
+        for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; horse(cx + Math.cos(a) * (R0 - 42), cy + Math.sin(a) * (R0 - 42), a + Math.PI / 2, BODY[i % BODY.length]); }
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.5; horse(cx + Math.cos(a) * (R0 - 76), cy + Math.sin(a) * (R0 - 76), a + Math.PI / 2, BODY[(i + 2) % BODY.length]); }
+        // 가운데 거울 기둥
+        g.fillStyle = "#9b59b6"; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.fillStyle = "rgba(200,230,255,0.85)"; g.beginPath(); g.arc(cx + Math.cos(a) * 21, cy + Math.sin(a) * 21, 5, 0, 7); g.fill(); }
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy, 13, 0, 7); g.fill();
+        g.fillStyle = "#e5484d"; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
+        return true;
+      }
+
+      // ════════ 솜사탕 수레 (분홍 차양 · 유리 진열장 · 바퀴) ════════
+      case "cottonCart": {
+        shadow(w / 2, h / 2.6);
+        g.fillStyle = "#3d4450"; [[x + 26, y + h - 4], [x + w - 26, y + h - 4]].forEach(([wx, wy]) => { g.beginPath(); g.arc(wx, wy, 13, 0, 7); g.fill(); g.fillStyle = "#c9ced6"; g.beginPath(); g.arc(wx, wy, 5, 0, 7); g.fill(); g.fillStyle = "#3d4450"; });
+        g.fillStyle = "#ffffff"; roundRect(g, x + 6, y + 26, w - 12, h - 36, 10); g.fill();
+        g.fillStyle = "#ff9fc4"; roundRect(g, x + 6, y + h - 30, w - 12, 18, 6); g.fill();
+        g.fillStyle = "rgba(170,230,255,0.55)"; roundRect(g, x + 20, y + 34, w - 40, 30, 6); g.fill();
+        ["#ffc2dc", "#c8b6ff", "#a0e7ff", "#ffc2dc", "#ffe08a"].forEach((c, i) => {
+          const sx = x + 36 + i * ((w - 72) / 4);
+          g.fillStyle = "#f1eee6"; g.beginPath(); g.moveTo(sx - 3, y + 62); g.lineTo(sx + 3, y + 62); g.lineTo(sx, y + 74); g.fill();
+          g.fillStyle = c; g.beginPath(); g.arc(sx, y + 50, 12, 0, 7); g.fill();
+          g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(sx - 4, y + 46, 4, 0, 7); g.fill();
+        });
+        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#ff6b9a"; g.beginPath(); g.moveTo(x + i * (w / 8), y + 4); g.lineTo(x + (i + 1) * (w / 8), y + 4); g.lineTo(x + (i + 1) * (w / 8), y + 20); g.arc(x + (i + 0.5) * (w / 8), y + 20, w / 16, 0, Math.PI); g.closePath(); g.fill(); }
+        return true;
+      }
+
+      // ════════ 핫도그 가게 (빨간 줄무늬 차양 + 지붕 위 큰 핫도그 모형) ════════
+      case "hotdogStand": {
+        shadow(w / 2, h / 2.6);
+        g.fillStyle = "#f1eee6"; roundRect(g, x + 8, y + 36, w - 16, h - 40, 8); g.fill();
+        g.fillStyle = "#d0cbc0"; g.fillRect(x + 8, y + h - 20, w - 16, 16);
+        for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#e5484d"; g.beginPath(); g.moveTo(x + i * (w / 10), y + 30); g.lineTo(x + (i + 1) * (w / 10), y + 30); g.lineTo(x + (i + 1) * (w / 10), y + 42); g.arc(x + (i + 0.5) * (w / 10), y + 42, w / 20, 0, Math.PI); g.closePath(); g.fill(); }
+        // 큰 핫도그 모형
+        const hx = cx, hy = y + 20;
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.ellipse(hx + 4, hy + 8, 66, 16, 0, 0, 7); g.fill();
+        g.fillStyle = "#e9b26a"; g.beginPath(); g.ellipse(hx, hy + 4, 62, 16, 0, 0, 7); g.fill();            // 빵
+        g.fillStyle = "#f5c98a"; g.beginPath(); g.ellipse(hx, hy, 58, 11, 0, 0, 7); g.fill();
+        g.fillStyle = "#c0392b"; g.beginPath(); g.ellipse(hx, hy - 2, 70, 9, 0, 0, 7); g.fill();               // 소시지
+        g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(hx - 12, hy - 5, 40, 3, 0, 0, 7); g.fill();
+        g.strokeStyle = "#ffd23f"; g.lineWidth = 3; g.beginPath();                                                   // 머스터드
+        for (let i = 0; i <= 12; i++) { const px = hx - 54 + i * 9, py = hy - 2 + (i % 2 ? -4 : 4); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+        // 판매대 위 핫도그들
+        [x + 40, x + 80, x + 120, x + 160].forEach((sx) => { g.fillStyle = "#e9b26a"; g.beginPath(); g.ellipse(sx, y + 62, 13, 5, 0, 0, 7); g.fill(); g.fillStyle = "#c0392b"; g.beginPath(); g.ellipse(sx, y + 61, 14, 3, 0, 0, 7); g.fill(); });
+        return true;
+      }
+
+      // ════════ 음료 가게 (파란 줄무늬 차양 + 지붕 위 큰 컵 모형) ════════
+      case "drinkStand": {
+        shadow(w / 2, h / 2.6);
+        g.fillStyle = "#f1eee6"; roundRect(g, x + 8, y + 36, w - 16, h - 40, 8); g.fill();
+        g.fillStyle = "#d0cbc0"; g.fillRect(x + 8, y + h - 20, w - 16, 16);
+        for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#1c7ed6"; g.beginPath(); g.moveTo(x + i * (w / 10), y + 30); g.lineTo(x + (i + 1) * (w / 10), y + 30); g.lineTo(x + (i + 1) * (w / 10), y + 42); g.arc(x + (i + 0.5) * (w / 10), y + 42, w / 20, 0, Math.PI); g.closePath(); g.fill(); }
+        // 큰 컵 모형 (위에서 비스듬히)
+        const ux = cx, uy = y + 16;
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.ellipse(ux + 4, uy + 10, 30, 12, 0, 0, 7); g.fill();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(ux - 28, uy - 6); g.lineTo(ux + 28, uy - 6); g.lineTo(ux + 20, uy + 22); g.lineTo(ux - 20, uy + 22); g.closePath(); g.fill();
+        g.fillStyle = "#ff9f43"; g.fillRect(ux - 25, uy + 2, 50, 10);
+        g.fillStyle = "#1c7ed6"; g.beginPath(); g.ellipse(ux, uy - 6, 30, 9, 0, 0, 7); g.fill();               // 뚜껑
+        g.fillStyle = "#4cc9f0"; g.beginPath(); g.ellipse(ux, uy - 8, 24, 6, 0, 0, 7); g.fill();
+        g.strokeStyle = "#e5484d"; g.lineWidth = 5; g.lineCap = "round";                                          // 빨대
+        g.beginPath(); g.moveTo(ux + 6, uy - 8); g.lineTo(ux + 16, uy - 30); g.lineTo(ux + 28, uy - 32); g.stroke(); g.lineCap = "butt";
+        g.fillStyle = "#ffe066"; g.beginPath(); g.arc(ux - 30, uy - 4, 9, 0, 7); g.fill();                       // 레몬 조각
+        g.strokeStyle = "#f5c518"; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.beginPath(); g.moveTo(ux - 30, uy - 4); g.lineTo(ux - 30 + Math.cos(a) * 8, uy - 4 + Math.sin(a) * 8); g.stroke(); }
+        // 판매대 위 컵들
+        ["#ff9f43", "#e5484d", "#39d98a", "#b388ff"].forEach((c, i) => { const sx = x + 44 + i * 40; g.fillStyle = "#ffffff"; g.fillRect(sx - 8, y + 54, 16, 16); g.fillStyle = c; g.fillRect(sx - 8, y + 58, 16, 6); g.fillStyle = "#e5484d"; g.fillRect(sx + 2, y + 46, 2, 10); });
+        return true;
+      }
       case "bench":
         box(g, f, "#a4703f", "#6e4a28", 4);
         g.strokeStyle = "#6e4a28"; g.lineWidth = 2; for (let xx = x + 10; xx < x + w; xx += 16) { g.beginPath(); g.moveTo(xx, y + 4); g.lineTo(xx, y + h - 6); g.stroke(); }
@@ -360,21 +662,6 @@ GameMap.registerMap("park", (() => {
         box(g, f, "#f1eee6", "#a9a39a", 6);
         COLORS.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(x + 10 + (i % 3) * 20, y - 4 - Math.floor(i / 3) * 18, 10, 0, 7); g.fill(); });
         return true;
-      case "ferrisWheel": {
-        const R0 = Math.min(w, h) / 2 - 6;
-        g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.arc(cx + 8, cy + 10, R0, 0, 7); g.fill();
-        g.strokeStyle = "#e9edf2"; g.lineWidth = 8; g.beginPath(); g.arc(cx, cy, R0 - 16, 0, 7); g.stroke();
-        g.lineWidth = 3;
-        for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R0 - 16), cy + Math.sin(a) * (R0 - 16)); g.stroke(); }
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2, px = cx + Math.cos(a) * (R0 - 16), py = cy + Math.sin(a) * (R0 - 16);
-          g.fillStyle = COLORS[i % COLORS.length]; roundRect(g, px - 14, py - 12, 28, 24, 6); g.fill();
-          g.fillStyle = "rgba(255,255,255,0.6)"; g.fillRect(px - 9, py - 7, 18, 7);
-        }
-        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy, 18, 0, 7); g.fill();
-        g.fillStyle = "#e5484d"; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill();
-        return true;
-      }
       case "queue":
         g.strokeStyle = "#c9ced6"; g.lineWidth = 3;
         for (let yy = y + 10; yy <= y + h; yy += 25) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
@@ -385,60 +672,9 @@ GameMap.registerMap("park", (() => {
         g.fillStyle = "#3f8a4a"; g.beginPath(); g.arc(cx, cy, w / 2 - 5, 0, 7); g.fill();
         ["#ff6b9a", "#ffd23f", "#ffffff"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(cx - 6 + i * 6, cy - 3 + (i % 2) * 6, 4, 0, 7); g.fill(); });
         return true;
-      case "flume":
-        g.fillStyle = "#c9ced6"; roundRect(g, x, y, w, h, 40); g.fill();
-        g.fillStyle = "#2f8fc9"; roundRect(g, x + 10, y + 10, w - 20, h - 20, 32); g.fill();
-        g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 3;
-        for (let xx = x + 40; xx < x + w - 30; xx += 50) { g.beginPath(); g.arc(xx, cy, 12, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-        return true;
-      case "splash":
-        g.fillStyle = "#c9ced6"; g.beginPath(); g.ellipse(cx, cy, w / 2, h / 2, 0, 0, 7); g.fill();
-        g.fillStyle = "#4cc9f0"; g.beginPath(); g.ellipse(cx, cy, w / 2 - 8, h / 2 - 8, 0, 0, 7); g.fill();
-        g.fillStyle = "rgba(255,255,255,0.8)"; [[-20, -10], [10, -18], [24, 6], [-6, 14]].forEach(([dx, dy]) => { g.beginPath(); g.arc(cx + dx, cy + dy, 6, 0, 7); g.fill(); });
-        return true;
-      case "logBoat":
-        shadow(w / 2, h / 2.2);
-        g.fillStyle = "#8a5a2e"; roundRect(g, x, y, w, h, 22); g.fill();
-        g.fillStyle = "#a4703f"; roundRect(g, x + 8, y + 8, w - 16, h - 16, 14); g.fill();
-        g.fillStyle = "#5b3a1c"; [x + 30, x + 60].forEach((xx) => g.fillRect(xx, y + 8, 4, h - 16));
-        return true;
-      case "coasterTrack":
-        g.strokeStyle = "rgba(0,0,0,0.2)"; g.lineWidth = 14;
-        const pathT = () => { g.beginPath(); g.moveTo(x + 40, y + h - 20); g.bezierCurveTo(x + 80, y - 40, x + w * 0.35, y + 20, x + w * 0.45, y + h * 0.4); g.bezierCurveTo(x + w * 0.55, y + h * 0.8, x + w * 0.75, y - 20, x + w - 30, y + h * 0.3); g.bezierCurveTo(x + w + 10, y + h * 0.7, x + w * 0.7, y + h + 30, x + w * 0.55, y + h - 10); };
-        pathT(); g.stroke();
-        g.strokeStyle = "#e5484d"; g.lineWidth = 10; pathT(); g.stroke();
-        g.strokeStyle = "#ffe0e0"; g.lineWidth = 2; g.setLineDash([6, 8]); pathT(); g.stroke(); g.setLineDash([]);
-        return true;
-      case "coasterStation":
-        box(g, f, "#3e7bfa", "#2a5bc0", 8);
-        g.fillStyle = "#ffffff"; g.font = "bold 18px 'Jua', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("탑승장", cx, cy - 2);
-        return true;
       case "pillar":
         g.fillStyle = "#8a919c"; g.beginPath(); g.arc(cx, cy, w / 2, 0, 7); g.fill();
         g.fillStyle = "#c9ced6"; g.beginPath(); g.arc(cx - 2, cy - 2, w / 2 - 4, 0, 7); g.fill();
-        return true;
-      case "coasterCar":
-        shadow(w / 2, h / 2.4);
-        for (let i = 0; i < 3; i++) { g.fillStyle = COLORS[i]; roundRect(g, x + i * (w / 3) + 2, y, w / 3 - 4, h, 10); g.fill(); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(x + i * (w / 3) + 10, y + 10, w / 3 - 20, h - 20); }
-        return true;
-      case "carousel": {
-        const R0 = Math.min(w, h) / 2 - 4;
-        shadow(R0, R0 * 0.8);
-        for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#ffd23f" : "#e5484d"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R0, (i / 12) * Math.PI * 2, ((i + 1) / 12) * Math.PI * 2); g.closePath(); g.fill(); }
-        g.strokeStyle = "#ffffff"; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R0, 0, 7); g.stroke();
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2, px = cx + Math.cos(a) * R0 * 0.68, py = cy + Math.sin(a) * R0 * 0.68;
-          g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(px, py, 12, 7, a, 0, 7); g.fill();
-          g.fillStyle = "#b388ff"; g.beginPath(); g.arc(px + Math.cos(a) * 10, py + Math.sin(a) * 10, 5, 0, 7); g.fill();
-        }
-        g.fillStyle = "#b388ff"; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
-        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy, 10, 0, 7); g.fill();
-        return true;
-      }
-      case "cottonStand":
-        box(g, f, "#ff9fc4", "#d6658f", 8);
-        for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#ff6b9a"; g.fillRect(x + i * (w / 6), y, w / 6, 14); }
-        ["#ffc2dc", "#c8b6ff", "#a0e7ff"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(x + 40 + i * 50, y + 46, 16, 0, 7); g.fill(); });
         return true;
       case "cottonSign":
         g.fillStyle = "#f1eee6"; g.fillRect(cx - 3, cy, 6, h / 2);
@@ -448,11 +684,6 @@ GameMap.registerMap("park", (() => {
       case "parasolTable":
         g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.arc(cx + 4, cy + 6, w / 2, 0, 7); g.fill();
         for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#3e7bfa"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, w / 2, (i / 8) * Math.PI * 2, ((i + 1) / 8) * Math.PI * 2); g.closePath(); g.fill(); }
-        return true;
-      case "foodStall":
-        box(g, f, "#f1eee6", "#a9a39a", 6);
-        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : f.c; g.fillRect(x + i * (w / 8), y, w / 8, 18); }
-        g.fillStyle = "#3d4450"; g.font = "bold 18px 'Jua', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(f.label || "", cx, y + 44);
         return true;
       case "trash":
         g.fillStyle = "#39a85c"; g.beginPath(); g.arc(cx, cy, w / 2, 0, 7); g.fill();
