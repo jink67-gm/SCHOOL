@@ -337,6 +337,7 @@ const Game = (() => {
       leaveToTitle(Net.asTeacher ? "방이 없어졌어요." : "방이 닫혔어요.");
       return;
     }
+    MapTheme.apply(room.settings && room.settings.mapId);   // 선생님이 고른 맵 (바뀌었을 때만 다시 그림)
     if (Net.asTeacher) return onRoomTeacher(room);
     if (room.kicked && room.kicked[Net.myId]) {
       leaveToTitle("선생님이 방에서 내보냈어요.");

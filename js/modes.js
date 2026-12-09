@@ -305,7 +305,7 @@ const FreezeTagMode = (() => {
     }
     return {
       cls: "student", name: "학생",
-      desc: "미션을 해결해 학교를 복구하세요.<br>술래에게 잡히면 얼음! 친구가 <b>[땡]</b>으로 풀어 줄 수 있어요.",
+      desc: MapTheme.term("ftStudent") + "<br>술래에게 잡히면 얼음! 친구가 <b>[땡]</b>으로 풀어 줄 수 있어요.",
       mates: taggers.length ? `술래는 ${taggers.map((id) => `${colorNameOf(room, id)}(${Roster.nick(room, id)})`).join(", ")} — 머리 위 「술래」 표시를 보고 피하세요!` : "",
     };
   }
@@ -550,14 +550,14 @@ const AmongUsMode = (() => {
       const mates = Roles.saboteurs(room).filter((id) => id !== myId).map((id) => `${colorNameOf(room, id)}(${Roster.nick(room, id)})`);
       return {
         cls: "saboteur", name: "방해꾼",
-        desc: "학생인 척 행동하세요.<br>학생 가까이에서 <b>[얼리기]</b>, <b>[방해]</b>로 학교 복구를 막으세요.",
+        desc: "학생인 척 행동하세요.<br>학생 가까이에서 <b>[얼리기]</b>, <b>[방해]</b>로 " + MapTheme.term("sabGoal"),
         mates: mates.length ? "함께하는 방해꾼: " + mates.join(", ") : "",
       };
     }
     const n = Roles.saboteurs(room).length;
     return {
       cls: "student", name: "학생",
-      desc: "학교의 미션을 해결하세요.<br>얼어붙은 친구를 발견하면 <b>[신고]</b>, 방해꾼을 찾아 투표하세요.",
+      desc: MapTheme.term("auStudent") + "<br>얼어붙은 친구를 발견하면 <b>[신고]</b>, 방해꾼을 찾아 투표하세요.",
       mates: `우리 가운데 방해꾼이 ${n}명 숨어 있어요.`,
     };
   }
@@ -610,9 +610,9 @@ const GameModeManager = (() => {
 
   // 승리 팀 표시
   const WINNERS = {
-    student: { title: "학생팀 승리", sub: "학교 복구 성공!", icon: "🎉" },
-    tagger: { title: "술래 승리", sub: "학교 복구 실패", icon: "❄️" },
-    saboteur: { title: "방해꾼 승리", sub: "학교 복구 실패", icon: "🌙" },
+    student: { title: "학생팀 승리", get sub() { return MapTheme.term("win"); }, icon: "🎉" },
+    tagger: { title: "술래 승리", get sub() { return MapTheme.term("lose"); }, icon: "❄️" },
+    saboteur: { title: "방해꾼 승리", get sub() { return MapTheme.term("lose"); }, icon: "🌙" },
     none: { title: "게임 종료", sub: "선생님이 게임을 끝냈어요", icon: "⏹" },
   };
   const winnerInfo = (w) => WINNERS[w] || WINNERS.none;

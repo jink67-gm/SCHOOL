@@ -1015,7 +1015,7 @@ const MissionUI = (() => {
       game.success();
       const box = $("#m-success");
       box.querySelector(".m-success-text").textContent = cur.fake ? "가짜 미션 완료" : "미션 완료!";
-      box.querySelector(".m-success-sub").textContent = cur.fake ? "(학교 복구율은 오르지 않아요 · 나만 보여요)" : (s.q.missionType === "quiz" ? "잠금 해제! " + cur.m.def.done : cur.m.def.done);
+      box.querySelector(".m-success-sub").textContent = cur.fake ? MapTheme.term("fakeNote") : (s.q.missionType === "quiz" ? "잠금 해제! " + cur.m.def.done : cur.m.def.done);
       box.className = "m-success show" + (cur.fake ? " fake" : "");
       const { m, cb } = cur;
       cb.onCorrect(m, s);

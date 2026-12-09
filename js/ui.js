@@ -106,6 +106,7 @@ const UI = (() => {
         container.appendChild(d);
       }
     });
+    container.appendChild(mapPicker(settings, editable, onChange));
     container.appendChild(unitPicker(settings, editable, onChange));
     section(`${mode.icon} ${mode.name} 설정`, "mode " + mode.id);
     groups.mode.forEach((f) => container.appendChild(settingRow(f, settings, editable, onChange, playerCount)));
@@ -120,6 +121,32 @@ const UI = (() => {
     container.appendChild(det);
   }
   const openExtra = new Set();
+
+  // 맵 고르기 (하나)
+  function mapPicker(settings, editable, onChange) {
+    const cur = normalizeSettings(settings).mapId;
+    const row = document.createElement("div");
+    row.className = "set-row set-map-row";
+    row.dataset.key = "mapId";
+    const lab = document.createElement("div");
+    lab.className = "set-label";
+    lab.textContent = "맵";
+    row.appendChild(lab);
+    const box = document.createElement("div");
+    box.className = "map-cards";
+    MAP_LIST.forEach((m) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "map-card" + (m.id === cur ? " on" : "");
+      b.dataset.val = m.id;
+      b.disabled = !editable;
+      b.innerHTML = `<span class="mc-icon">${m.icon}</span><b>${MG.esc(m.short)}</b><small>${MG.esc(m.name)}</small>`;
+      b.addEventListener("click", () => { if (m.id !== cur) onChange({ ...settings, mapId: m.id }); });
+      box.appendChild(b);
+    });
+    row.appendChild(box);
+    return row;
+  }
 
   // 출제 단원 고르기 (여러 개 · 최소 1개) — 학기 이름을 누르면 그 학기 전체 켜기/끄기
   function unitPicker(settings, editable, onChange) {
@@ -208,6 +235,7 @@ const UI = (() => {
     const mode = GameModeManager.get(s);
     const diff = { 1: "쉬움", 2: "보통", 3: "어려움" }[s.difficulty] || "보통";
     const items = [
+      ["맵", (MapTheme.info(s.mapId) || {}).icon + " " + (MapTheme.info(s.mapId) || {}).name],
       ["출제 단원", unitsLines(s.units)],
       ["게임 시간", s.gameMinutes + "분"], ["학생당 미션", s.missionCount + "개"], ["문제 난이도", diff],
     ];
@@ -601,7 +629,7 @@ const UI = (() => {
     $("#go-sub").textContent = w.sub;
     $("#go-title").textContent = w.title;
     const reasons = {
-      time: "제한 시간 안에 학교를 모두 복구하지 못했어요.",
+      time: MapTheme.term("timeUp"),
       missions: "모든 미션을 해결했어요!",
       voted: "방해꾼을 모두 찾아냈어요!",
       outnumbered: "남은 학생 수가 방해꾼 수보다 많지 않게 되었어요.",

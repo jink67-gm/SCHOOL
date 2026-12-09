@@ -14,7 +14,16 @@ const GameMap = (() => {
   const COLS = W / CELL, ROWS = H / CELL;
   const R = (x1, y1, x2, y2) => ({ x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
 
-  // ── 방 (id 는 questions.js 의 location 과 같게) ──
+  // 맵 데이터 만드는 도구 (다른 맵 파일에서도 씀)
+  const ROOMS = [], CORRIDORS = [], DOORS = [], FURNITURE = [], COURTYARDS = [];
+  const DEVICE_SPOTS = {};
+  const SPAWN = { x: 1160, y: 950, rad: 125 };
+  const MAPS = {};            // id → { data(), paintBase?(g, api), paintFurniture?(g, f, api) → true면 그렸음, bg? }
+  let current = null, curDef = null;
+
+  // ═════════════ 🏫 학교 맵 ═════════════
+  function schoolData() {
+  // ── 방 (id 는 MISSION_DEFS 의 장소 id 와 같게) ──
   const ROOMS = [
     { id: "science",   name: "과학실",     ...R(80, 80, 620, 540),     floor: "lab" },
     { id: "classroom", name: "6학년 교실", ...R(660, 80, 1260, 540),   floor: "wood" },
@@ -147,6 +156,9 @@ const GameMap = (() => {
 
   // 바깥 장식 (걸어갈 수 없는 곳)
   const COURTYARDS = [R(1980, 940, 2260, 1180), R(2480, 940, 2720, 1180)];
+  return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, COURTYARDS, SPAWN: { x: 1160, y: 950, rad: 125 } };
+  }
+  MAPS.school = { data: schoolData, bg: "assets/images/map.png" };
 
   // ── 격자 만들기 ──
   const walk = new Uint8Array(COLS * ROWS); // 1 = 걸을 수 있음
@@ -155,12 +167,35 @@ const GameMap = (() => {
     for (let cy = Math.floor(r.y / CELL); cy < Math.ceil((r.y + r.h) / CELL); cy++)
       for (let cx = Math.floor(r.x / CELL); cx < Math.ceil((r.x + r.w) / CELL); cx++) walk[cy * COLS + cx] = 1;
   };
-  ROOMS.forEach(markWalk);
-  CORRIDORS.forEach(markWalk);
-  DOORS.forEach(markWalk);
+  function rebuildWalk() {
+    walk.fill(0);
+    ROOMS.forEach(markWalk);
+    CORRIDORS.forEach(markWalk);
+    DOORS.forEach(markWalk);
+  }
 
   const isWalkCell = (cx, cy) => cx >= 0 && cy >= 0 && cx < COLS && cy < ROWS && walk[cy * COLS + cx] === 1;
-  const SOLID_FURN = FURNITURE.filter((f) => f.solid);
+  let SOLID_FURN = [];
+
+  // ── 맵 바꾸기: 같은 배열을 비우고 새 맵 데이터로 채움 (다른 파일이 들고 있는 참조가 그대로 유효) ──
+  const refill = (arr, items) => { arr.length = 0; items.forEach((x) => arr.push(x)); };
+  function registerMap(id, def) { MAPS[id] = def; }
+  function use(id) {
+    const key = MAPS[id] ? id : "school";
+    if (key === current) return false;
+    const d = MAPS[key].data();
+    refill(ROOMS, d.ROOMS); refill(CORRIDORS, d.CORRIDORS); refill(FURNITURE, d.FURNITURE); refill(COURTYARDS, d.COURTYARDS || []);
+    refill(DOORS, d.DOORS.map((x) => ({ ...x, locked: false, horizontal: x.w > x.h })));
+    Object.keys(DEVICE_SPOTS).forEach((k) => delete DEVICE_SPOTS[k]);
+    Object.assign(DEVICE_SPOTS, d.DEVICE_SPOTS);
+    Object.assign(SPAWN, d.SPAWN);
+    SOLID_FURN = FURNITURE.filter((f) => f.solid);
+    rebuildWalk();
+    current = key; curDef = MAPS[key];
+    canvas = null; customBg = null;   // 다음에 그릴 때 새로 만듦
+    return true;
+  }
+  function currentId() { return current; }
 
   function circleRect(x, y, r, rx, ry, rw, rh) {
     const nx = clamp(x, rx, rx + rw), ny = clamp(y, ry, ry + rh);
@@ -225,7 +260,7 @@ const GameMap = (() => {
 
   // 시작 위치: 중앙 복도 긴급회의 버튼 둘레에 원형으로
   function getSpawn(index, total) {
-    const cx = 1160, cy = 950, rad = 125;
+    const cx = SPAWN.x, cy = SPAWN.y, rad = SPAWN.rad;
     const a = (index / Math.max(1, total)) * Math.PI * 2 - Math.PI / 2;
     const p = { x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad };
     const r = CONFIG.PLAYER_RADIUS;
@@ -315,6 +350,7 @@ const GameMap = (() => {
   }
 
   function paintFurniture(g, f) {
+    if (curDef && curDef.paintFurniture && curDef.paintFurniture(g, f, API)) return;
     const { x, y, w, h } = f;
     switch (f.type) {
       case "desk":
@@ -565,6 +601,8 @@ const GameMap = (() => {
     canvas.width = W; canvas.height = H;
     const g = canvas.getContext("2d");
 
+    if (curDef && curDef.paint) { curDef.paint(g, API); return loadBg(); }
+
     // 바깥 (밤하늘 같은 운동장 바닥)
     g.fillStyle = "#070b16"; g.fillRect(0, 0, W, H);
     g.fillStyle = "rgba(90,120,180,0.08)";
@@ -642,20 +680,36 @@ const GameMap = (() => {
       g.fillStyle = "#cfefff"; g.fillText(label, lx, ly + 1);
     });
 
-    // 직접 그린 배경 그림이 있으면 사용
+    loadBg();
+  }
+
+  // 직접 그린 배경 그림이 있으면 사용 (맵마다 파일 이름이 다름)
+  function loadBg() {
+    if (!curDef || !curDef.bg) return;
+    const want = current;
     const img = new Image();
-    img.onload = () => { customBg = img; };
-    img.src = "assets/images/map.png";
+    img.onload = () => { if (current === want) customBg = img; };
+    img.src = curDef.bg;
   }
 
   function getCanvas() {
+    if (!current) use("school");
     if (!canvas) build();
     return customBg || canvas;
   }
 
+  // 다른 맵 파일이 그릴 때 쓰는 도구
+  const API = {
+    W, H, CELL, R, ROOMS, CORRIDORS, DOORS, FURNITURE, COURTYARDS,
+    isWalkCell, paintFloor, roundRect, box, paintTree, paintFurnitureDefault: (g, f) => { const d = curDef; curDef = null; paintFurniture(g, f); curDef = d; },
+    FLOOR_STYLE,
+  };
+
+  use("school");
+
   return {
     W, H, CELL, ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS,
     collides, moveWithCollision, lineOfSight, roomAt, getSpawn, getCanvas,
-    isWalkCell, roundRect,
+    isWalkCell, roundRect, use, registerMap, currentId, API,
   };
 })();
