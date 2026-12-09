@@ -165,7 +165,7 @@ GameMap.registerMap("park", (() => {
     g.restore();
   }
 
-  // ── 공원 전체 그리기: 잔디 → 나무·화단·호수 → 걸을 수 있는 땅 → 울타리 ──
+  // ── 공원 전체 그리기: 잔디 → 정원·호수·길가 나무 → 걸을 수 있는 땅 → 울타리 ──
   function paint(g, api) {
     const { W, H, CELL, isWalkCell, ROOMS, CORRIDORS, DOORS, FURNITURE, roundRect } = api;
     g.fillStyle = "#5c9e4a"; g.fillRect(0, 0, W, H);
@@ -188,27 +188,78 @@ GameMap.registerMap("park", (() => {
         if (dist[ny * COLS + nx] > d + 1) { dist[ny * COLS + nx] = d + 1; q.push(nx, ny); }
       });
     }
-    // 호수 (걷는 곳에서 먼 잔디)
-    [[860, 640, 150, 95], [1780, 640, 120, 80], [700, 1330, 130, 70], [1760, 1340, 140, 90]].forEach(([x, y, rx, ry]) => {
-      g.fillStyle = "#3f8a3a"; g.beginPath(); g.ellipse(x, y, rx + 12, ry + 12, 0, 0, 7); g.fill();
+    // ── 장식 정원 (걸을 수 없는 넓은 잔디 4곳: 호수 1 + 꽃 정원 · 분수 정원 · 동그란 나무 정원) ──
+    const FLOWER = ["#ff6b9a", "#ffd23f", "#ffffff", "#b388ff", "#ff9f43"];
+    const hedgeRect = (x, y, w, h) => {
+      g.fillStyle = "#2f6f3a"; roundRect(g, x - 10, y - 10, w + 20, h + 20, 18); g.fill();
+      g.fillStyle = "#3f8a4a"; roundRect(g, x - 5, y - 5, w + 10, h + 10, 14); g.fill();
+    };
+    // ① 호수 (북동쪽 하나만 · 나무 다리와 오리 배)
+    {
+      const [x, y, rx, ry] = LAKES[0];
+      g.fillStyle = "#3f8a4a"; g.beginPath(); g.ellipse(x, y, rx + 14, ry + 14, 0, 0, 7); g.fill();
       const gr = g.createRadialGradient(x - rx / 3, y - ry / 3, 10, x, y, rx);
       gr.addColorStop(0, "#8fe0ff"); gr.addColorStop(1, "#2f8fc9");
       g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
       g.strokeStyle = "rgba(255,255,255,0.4)"; g.lineWidth = 2;
-      g.beginPath(); g.ellipse(x + 20, y + 10, rx * 0.4, ry * 0.3, 0, 0, 7); g.stroke();
-      // 오리 배
-      g.fillStyle = "#ffe066"; g.beginPath(); g.ellipse(x - rx * 0.3, y + ry * 0.2, 14, 9, 0, 0, 7); g.fill();
-      g.beginPath(); g.arc(x - rx * 0.3 + 10, y + ry * 0.2 - 8, 6, 0, 7); g.fill();
-    });
-    // 나무 (걷는 곳에서 조금 떨어진 잔디)
+      g.beginPath(); g.ellipse(x + 30, y + 14, rx * 0.35, ry * 0.25, 0, 0, 7); g.stroke();
+      g.fillStyle = "#a4703f"; g.fillRect(x - rx - 10, y - 12, 90, 24);           // 나무 다리(전망 데크)
+      g.strokeStyle = "#6e4a28"; g.lineWidth = 2;
+      for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(x - rx - 10 + i * 15, y - 12); g.lineTo(x - rx - 10 + i * 15, y + 12); g.stroke(); }
+      [[-30, 20], [40, -30]].forEach(([dx, dy]) => {
+        g.fillStyle = "#ffe066"; g.beginPath(); g.ellipse(x + dx, y + dy, 14, 9, 0, 0, 7); g.fill();
+        g.beginPath(); g.arc(x + dx + 10, y + dy - 8, 6, 0, 7); g.fill();
+        g.fillStyle = "#ff9f43"; g.beginPath(); g.moveTo(x + dx + 15, y + dy - 9); g.lineTo(x + dx + 21, y + dy - 7); g.lineTo(x + dx + 15, y + dy - 5); g.fill();
+      });
+    }
+    // ② 꽃 정원 (북서쪽 · 줄무늬 꽃밭)
+    {
+      const [x, y, w, h] = GARDENS[0];
+      hedgeRect(x, y, w, h);
+      g.fillStyle = "#7a5a3a"; roundRect(g, x, y, w, h, 10); g.fill();
+      const rows = 5;
+      for (let r = 0; r < rows; r++) {
+        g.fillStyle = FLOWER[r % FLOWER.length];
+        const ry = y + 16 + r * ((h - 32) / (rows - 1));
+        for (let xx = x + 14; xx < x + w - 10; xx += 14) { g.beginPath(); g.arc(xx, ry, 5.5, 0, 7); g.fill(); }
+      }
+    }
+    // ③ 분수 정원 (남동쪽 · 둥근 분수 + 꽃 네 조각)
+    {
+      const [x, y, R0] = FOUNTAIN;
+      g.fillStyle = "#2f6f3a"; g.beginPath(); g.arc(x, y, R0 + 10, 0, 7); g.fill();
+      for (let i = 0; i < 4; i++) {
+        g.fillStyle = FLOWER[i]; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R0, i * Math.PI / 2 + 0.12, (i + 1) * Math.PI / 2 - 0.12); g.closePath(); g.fill();
+      }
+      g.fillStyle = "#d6c6a2"; g.beginPath(); g.arc(x, y, R0 * 0.55, 0, 7); g.fill();
+      g.fillStyle = "#c9ced6"; g.beginPath(); g.arc(x, y, R0 * 0.45, 0, 7); g.fill();
+      g.fillStyle = "#4cc9f0"; g.beginPath(); g.arc(x, y, R0 * 0.38, 0, 7); g.fill();
+      g.fillStyle = "#e9edf2"; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.8)";
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.beginPath(); g.arc(x + Math.cos(a) * 22, y + Math.sin(a) * 22, 3.5, 0, 7); g.fill(); }
+    }
+    // ④ 동그란 나무 정원 (남서쪽 · 줄 맞춘 동그란 나무)
+    {
+      const [x, y, w, h] = GARDENS[1];
+      hedgeRect(x, y, w, h);
+      g.fillStyle = "#6fb35a"; roundRect(g, x, y, w, h, 10); g.fill();
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+        const tx = x + w / 8 + c * (w / 4), ty = y + h / 4 + r * (h / 2);
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.arc(tx + 4, ty + 5, 19, 0, 7); g.fill();
+        g.fillStyle = "#2f7a3e"; g.beginPath(); g.arc(tx, ty, 19, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.2)"; g.beginPath(); g.arc(tx - 6, ty - 6, 7, 0, 7); g.fill();
+      }
+    }
+    // 나무: 길가를 따라 한 줄로 가지런히 (같은 크기 · 일정한 간격 · 넓은 잔디는 비워 둠)
     for (let cy = 1; cy < ROWS; cy += 3) for (let cx = 1; cx < COLS; cx += 3) {
-      const d = dist[cy * COLS + cx], h = Math.abs((cx * 73856093) ^ (cy * 19349663));
-      if (d < 3 || h % 3 === 0) continue;
-      const x = cx * CELL + (h % 14), y = cy * CELL + ((h >> 4) % 14), r = 16 + (h % 10);
-      if (nearLake(x, y)) continue;
+      const d = dist[cy * COLS + cx];
+      if (d < 3 || d > 5) continue;
+      const x = cx * CELL + CELL / 2, y = cy * CELL + CELL / 2, r = 17;
+      if (inDecor(x, y)) continue;
+      const pink = (cx + cy) % 12 === 0;
       g.fillStyle = "rgba(0,0,0,0.22)"; g.beginPath(); g.arc(x + 5, y + 7, r, 0, 7); g.fill();
-      g.fillStyle = h % 5 === 0 ? "#e98aa8" : h % 2 ? "#2f7a3e" : "#3a8c48"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-      g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.4, 0, 7); g.fill();
+      g.fillStyle = pink ? "#e98aa8" : "#2f7a3e"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.arc(x - 5, y - 6, 7, 0, 7); g.fill();
     }
     // 걸을 수 있는 땅
     CORRIDORS.forEach((c) => floor(g, c));
@@ -273,8 +324,13 @@ GameMap.registerMap("park", (() => {
       g.fillStyle = "#ffffff"; g.fillText(r.name, lx, ly);
     });
   }
-  const LAKES = [[860, 640, 150, 95], [1780, 640, 120, 80], [700, 1330, 130, 70], [1760, 1340, 140, 90]];
-  const nearLake = (x, y) => LAKES.some(([lx, ly, rx, ry]) => ((x - lx) / (rx + 30)) ** 2 + ((y - ly) / (ry + 30)) ** 2 < 1);
+  const LAKES = [[1780, 640, 130, 85]];                     // 호수 (하나)
+  const GARDENS = [[740, 570, 240, 140], [570, 1270, 260, 120]];   // 꽃 정원 · 동그란 나무 정원 (x, y, w, h)
+  const FOUNTAIN = [1760, 1340, 95];                        // 분수 정원 (x, y, 반지름)
+  const inDecor = (x, y) =>
+    LAKES.some(([lx, ly, rx, ry]) => ((x - lx) / (rx + 40)) ** 2 + ((y - ly) / (ry + 40)) ** 2 < 1) ||
+    GARDENS.some(([gx, gy, gw, gh]) => x > gx - 40 && x < gx + gw + 40 && y > gy - 40 && y < gy + gh + 40) ||
+    Math.hypot(x - FOUNTAIN[0], y - FOUNTAIN[1]) < FOUNTAIN[2] + 40;
 
   // ── 물건 그리기 ──
   function paintThing(g, f, api) {
