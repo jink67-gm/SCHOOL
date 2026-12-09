@@ -10,6 +10,7 @@
 const MAP_LIST = [
   { id: "school", name: "멈춰버린 학교", short: "학교", icon: "🏫" },
   { id: "island", name: "무인도 탈출", short: "무인도", icon: "🏝️" },
+  { id: "park", name: "멈춰버린 놀이공원", short: "놀이공원", icon: "🎡" },
 ];
 const DEFAULT_MAP = "school";
 
@@ -71,6 +72,45 @@ const MapTheme = (() => {
         meetingPlace: "모닥불 캠프",
         ftStudent: "미션을 해결해 구조 신호를 완성하세요.", sabGoal: "구조를 막으세요.", auStudent: "섬 곳곳의 미션을 해결하세요.",
       },
+    },
+  };
+
+  THEMES.park = {
+    defs: {
+      coaster:  { type: "power",   title: "롤러코스터 전력 복구", short: "롤러코스터 전력", icon: "⚡", done: "롤러코스터 출발!" },
+      cotton:   { type: "liquid",  title: "솜사탕 색소 배합",     short: "솜사탕 색소",     icon: "🍭", done: "솜사탕 완성" },
+      food:     { type: "recipe",  title: "핫도그 레시피",        short: "푸드코트 레시피", icon: "🌭", done: "음식 준비 완료" },
+      souvenir: { type: "books",   title: "기념품 진열하기",      short: "기념품 진열",     icon: "🧸", done: "진열 완료" },
+      ticket:   { type: "teams",   title: "매표소 수익 나누기",   short: "매표소 수익",     icon: "🎟️", done: "정산 완료" },
+      carousel: { type: "volume",  title: "회전목마 음악 소리",   short: "회전목마 음악",   icon: "🎠", done: "음악 재생" },
+      ferris:   { type: "evacmap", title: "관람차 전망 지도 축척", short: "관람차 전망 지도", icon: "🎡", done: "전망 지도 완성" },
+      flume:    { type: "water",   title: "후룸라이드 물 채우기", short: "후룸라이드 물",   icon: "💦", done: "물길 가득!" },
+    },
+    story: [
+      "내일은 우리 동네 놀이공원이 다시 문을 여는 날.",
+      "그런데 개장 전날 밤, 놀이공원의 불이 모두 꺼져 버렸다.",
+      "놀이기구가 다시 움직이려면",
+      "놀이공원 곳곳에 숨겨진 수학 문제를 풀어야 한다.",
+      "하지만 우리 가운데 누군가가",
+      "몰래 개장을 방해하고 있다.",
+      "중앙 광장에 모여 의심스러운 친구를 찾아내자.",
+      "모든 미션을 해결하고 놀이공원을 다시 열어라!",
+    ],
+    storyFT: [
+      "내일은 우리 동네 놀이공원이 다시 문을 여는 날.",
+      "그런데 개장 전날 밤, 놀이공원의 불이 모두 꺼져 버렸다.",
+      "놀이기구가 다시 움직이려면",
+      "놀이공원 곳곳에 숨겨진 수학 문제를 풀어야 한다.",
+      "그런데 퍼레이드 인형 「얼음 술래」가 돌아다닌다!",
+      "잡히면 얼음! 친구가 「땡」 해 주면 다시 움직일 수 있다.",
+      "모든 미션을 해결하고 놀이공원을 다시 열어라!",
+    ],
+    emergency: { x: 1380, y: 960 },
+    terms: {
+      repair: "놀이공원 재가동", mapTitle: "놀이공원 지도", win: "놀이공원 재개장 성공!", lose: "재개장 실패",
+      timeUp: "제한 시간 안에 놀이공원을 다시 움직이지 못했어요.", fakeNote: "(재가동률은 오르지 않아요 · 나만 보여요)",
+      meetingPlace: "중앙 광장",
+      ftStudent: "미션을 해결해 놀이공원을 다시 움직이세요.", sabGoal: "놀이공원 재개장을 막으세요.", auStudent: "놀이공원 곳곳의 미션을 해결하세요.",
     },
   };
 
