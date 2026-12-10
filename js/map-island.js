@@ -23,13 +23,17 @@ GameMap.registerMap("island", (() => {
       { id: "beach",      name: "해변",         floor: "sand2",  main: R(900, 1540, 1500, 1820), parts: [R(1500, 1600, 1900, 1820), R(1040, 1480, 1320, 1540)] },
       { id: "treasure",   name: "보물 지도 바위", floor: "rock2",  main: R(2180, 1420, 2620, 1780), parts: [R(2060, 1520, 2180, 1720), R(2620, 1500, 2720, 1680)] },
     ];
+    // 장소를 넉넉하게: 사방으로 GROW 만큼 넓힘 (맵 가장자리 40px 안쪽까지)
+    const GROW = 50, WMAX = GameMap.W - 40, HMAX = GameMap.H - 40;
+    const grow = (r) => R(Math.max(40, r.x - GROW), Math.max(40, r.y - GROW), Math.min(WMAX, r.x + r.w + GROW), Math.min(HMAX, r.y + r.h + GROW));
+    PLACES.forEach((p) => { p.main = grow(p.main); p.parts = p.parts.map(grow); });
     const ROOMS = PLACES.map((p) => ({ id: p.id, name: p.name, ...p.main, floor: p.floor }));
     const CORRIDORS = [];
     PLACES.forEach((p) => p.parts.forEach((r, i) => CORRIDORS.push({ id: `${p.id}_${i}`, name: p.name, ...r, floor: p.floor, part: p.id })));
 
     // 구불구불한 오솔길: 꺾이는 점들을 이어 폭 w 의 길을 만듦. 양 끝의 장소(캠프 제외)에는 덩굴 문
     const DOORS = [];
-    const path = (id, from, to, pts, w = 80) => {
+    const path = (id, from, to, pts, w = 120) => {
       const h = w / 2;
       for (let i = 0; i < pts.length - 1; i++) {
         const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
@@ -77,7 +81,7 @@ GameMap.registerMap("island", (() => {
     F("flowers", 400, 380, 540, 430, false);
     F("herbs", 540, 130, 640, 168);
     // 샘물
-    F("pond", 1300, 170, 1490, 330);
+    F("pond", 1310, 160, 1480, 300);
     T("rock", 1250, 370, 24); T("rock", 1570, 250, 20);
     F("bucket", 1500, 352, 1534, 390);
     // 등대
@@ -208,14 +212,17 @@ GameMap.registerMap("island", (() => {
         if (dist[ny * COLS + nx] > d + 1) { dist[ny * COLS + nx] = d + 1; q.push(nx, ny); }
       });
     }
-    // 얕은 물 · 모래 해안 · 정글
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      const d = dist[cy * COLS + cx], x = cx * CELL, y = cy * CELL;
-      if (d === 0 || d > 7) continue;
-      if (d === 7) { g.fillStyle = "rgba(90,200,220,0.35)"; g.fillRect(x, y, CELL, CELL); }
-      else if (d >= 5) { g.fillStyle = "#d9c08a"; g.fillRect(x, y, CELL, CELL); }
-      else { g.fillStyle = "#1f4d2c"; g.fillRect(x, y, CELL, CELL); }
-    }
+    // 얕은 물 → 모래 해안 → 정글 순서로 겹쳐 칠하기 (동그라미라 해안선이 부드러움)
+    [[7, 7, "rgba(90,200,220,0.25)"], [5, 6, "#d9c08a"], [1, 4, "#1f4d2c"]].forEach(([lo, hi, color]) => {
+      g.fillStyle = color; g.beginPath();
+      for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
+        const d = dist[cy * COLS + cx];
+        if (d < lo || d > hi) continue;
+        const ox = cx * CELL + CELL / 2, oy = cy * CELL + CELL / 2;
+        g.moveTo(ox + CELL, oy); g.arc(ox, oy, CELL, 0, 7);
+      }
+      g.fill();
+    });
     // 정글 나무 덮개 (걸을 수 없는 땅 위에)
     for (let cy = 0; cy < ROWS; cy += 2) for (let cx = 0; cx < COLS; cx += 2) {
       const d = dist[cy * COLS + cx];
@@ -249,24 +256,6 @@ GameMap.registerMap("island", (() => {
         g.fillStyle = "rgba(140,210,120,0.22)"; g.beginPath(); g.arc(ox - r * 0.3, oy - r * 0.3, r * 0.45, 0, 7); g.fill();
       }
     }
-    // 땅 테두리 (부드러운 그림자)
-    g.strokeStyle = "rgba(20,40,20,0.55)"; g.lineWidth = 3;
-    g.beginPath();
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      if (!isWalkCell(cx, cy)) continue;
-      const x = cx * CELL, y = cy * CELL;
-      if (!isWalkCell(cx, cy - 1)) { g.moveTo(x, y); g.lineTo(x + CELL, y); }
-      if (!isWalkCell(cx, cy + 1)) { g.moveTo(x, y + CELL); g.lineTo(x + CELL, y + CELL); }
-      if (!isWalkCell(cx - 1, cy)) { g.moveTo(x, y); g.lineTo(x, y + CELL); }
-      if (!isWalkCell(cx + 1, cy)) { g.moveTo(x + CELL, y); g.lineTo(x + CELL, y + CELL); }
-    }
-    g.stroke();
-    // 덩굴 문 기둥
-    DOORS.forEach((d) => {
-      g.fillStyle = "#5b3d22";
-      if (d.horizontal) { g.fillRect(d.x - 6, d.y - 4, 10, d.h + 8); g.fillRect(d.x + d.w - 4, d.y - 4, 10, d.h + 8); }
-      else { g.fillRect(d.x - 4, d.y - 6, d.w + 8, 10); g.fillRect(d.x - 4, d.y + d.h - 4, d.w + 8, 10); }
-    });
     // 물건
     FURNITURE.filter((f) => !f.solid).forEach((f) => paintThing(g, f, api));
     FURNITURE.filter((f) => f.solid).forEach((f) => paintThing(g, f, api));
