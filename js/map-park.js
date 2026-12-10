@@ -22,13 +22,17 @@ GameMap.registerMap("park", (() => {
       { id: "ticket",   name: "매표소",        floor: "brick2", main: R(1100, 1500, 1700, 1820), parts: [R(1000, 1580, 1100, 1760), R(1700, 1600, 1800, 1820)] },
       { id: "souvenir", name: "기념품 가게",   floor: "tileG",  main: R(2100, 1420, 2640, 1780), parts: [R(2000, 1500, 2100, 1700), R(2640, 1480, 2740, 1660)] },
     ];
+    // 움직일 공간을 넉넉하게: 장소를 사방으로 GROW 만큼 넓힘 (맵 가장자리 40px 안쪽까지)
+    const GROW = 60, WMAX = GameMap.W - 40, HMAX = GameMap.H - 40;
+    const grow = (r) => R(Math.max(40, r.x - GROW), Math.max(40, r.y - GROW), Math.min(WMAX, r.x + r.w + GROW), Math.min(HMAX, r.y + r.h + GROW));
+    PLACES.forEach((p) => { p.main = grow(p.main); p.parts = p.parts.map(grow); });
     const ROOMS = PLACES.map((p) => ({ id: p.id, name: p.name, ...p.main, floor: p.floor }));
     const CORRIDORS = [];
     PLACES.forEach((p) => p.parts.forEach((r, i) => CORRIDORS.push({ id: `${p.id}_${i}`, name: p.name, ...r, floor: p.floor, part: p.id })));
 
     // 산책로 (꺾이는 점을 이어 폭 w) · 양 끝 장소(중앙 광장 제외)에 입구
     const DOORS = [];
-    const path = (id, from, to, pts, w = 100) => {
+    const path = (id, from, to, pts, w = 150) => {
       const h = w / 2;
       for (let i = 0; i < pts.length - 1; i++) {
         const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
@@ -295,26 +299,6 @@ GameMap.registerMap("park", (() => {
         g.beginPath(); g.arc(ox + 2, oy - 2, 4, 0, 7); g.fill();
       }
     }
-    // 땅 테두리 (연석)
-    g.strokeStyle = "rgba(90,70,50,0.55)"; g.lineWidth = 3;
-    g.beginPath();
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      if (!isWalkCell(cx, cy)) continue;
-      const x = cx * CELL, y = cy * CELL;
-      if (!isWalkCell(cx, cy - 1)) { g.moveTo(x, y); g.lineTo(x + CELL, y); }
-      if (!isWalkCell(cx, cy + 1)) { g.moveTo(x, y + CELL); g.lineTo(x + CELL, y + CELL); }
-      if (!isWalkCell(cx - 1, cy)) { g.moveTo(x, y); g.lineTo(x, y + CELL); }
-      if (!isWalkCell(cx + 1, cy)) { g.moveTo(x + CELL, y); g.lineTo(x + CELL, y + CELL); }
-    }
-    g.stroke();
-    // 입구 기둥 (풍선 장식)
-    DOORS.forEach((d, i) => {
-      const posts = d.horizontal ? [[d.x - 2, d.y + d.h / 2], [d.x + d.w + 2, d.y + d.h / 2]] : [[d.x + d.w / 2, d.y - 2], [d.x + d.w / 2, d.y + d.h + 2]];
-      posts.forEach(([px, py], k) => {
-        g.fillStyle = "#f1eee6"; g.beginPath(); g.arc(px, py, 7, 0, 7); g.fill();
-        g.fillStyle = ["#e5484d", "#3e7bfa", "#ffd23f", "#39d98a"][(i + k) % 4]; g.beginPath(); g.arc(px, py - 12, 7, 0, 7); g.fill();
-      });
-    });
     // 바깥 울타리
     g.strokeStyle = "#f1eee6"; g.lineWidth = 4;
     g.strokeRect(14, 14, W - 28, H - 28);
@@ -337,7 +321,7 @@ GameMap.registerMap("park", (() => {
       g.fillStyle = "#ffffff"; g.fillText(r.name, lx, ly);
     });
   }
-  const LAKES = [[1780, 640, 130, 85]];                     // 호수 (하나)
+  const LAKES = [[1800, 655, 100, 62]];                     // 호수 (하나)
   const GARDENS = [[740, 570, 240, 140], [570, 1270, 260, 120]];   // 꽃 정원 · 동그란 나무 정원 (x, y, w, h)
   const FOUNTAIN = [1760, 1340, 95];                        // 분수 정원 (x, y, 반지름)
   const inDecor = (x, y) =>

@@ -8,7 +8,7 @@
 const DEBUG_MODE = false;
 
 // 게임 버전 — 메인 화면 아래에 표시됩니다. (새 파일을 올렸는데 예전 버전이 보이면 브라우저가 옛 파일을 기억하는 것)
-const GAME_VERSION = "6-11";
+const GAME_VERSION = "6-12";
 
 // ★ 교사 PIN — [교사용] 버튼을 누르고 이 번호를 넣어야 방을 만들 수 있어요.
 //   (GitHub Pages 에 올리면 누구나 이 파일을 볼 수 있으므로 강한 보안이 아니라
