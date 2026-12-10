@@ -107,7 +107,7 @@ const Renderer = (() => {
       fogCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fogCtx.globalCompositeOperation = "source-over";
       fogCtx.clearRect(0, 0, cssW, cssH);
-      fogCtx.fillStyle = `rgba(3,6,18,${view.darkness || CONFIG.DARKNESS})`;
+      fogCtx.fillStyle = `rgba(${view.fogColor || "3,6,18"},${view.darkness || CONFIG.DARKNESS})`;   // 무인도 안개는 흰빛
       fogCtx.fillRect(0, 0, cssW, cssH);
       fogCtx.globalCompositeOperation = "destination-out";
       const grad = fogCtx.createRadialGradient(p.x, p.y, r * 0.25, p.x, p.y, r);

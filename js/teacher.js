@@ -147,7 +147,7 @@ const Teacher = (() => {
     }
     if (st === "COUNTDOWN" && room.meta.phaseEndsAt) phase += ` ${Math.max(1, Math.ceil((room.meta.phaseEndsAt - Net.now()) / 1000))}`;
     if (st === "STORY") phase += ` (준비 ${Object.keys(room.ready || {}).length}/${Object.keys(room.players || {}).length})`;
-    if (Abilities.blackoutLeft(room) > 0) phase += " · ⚡정전";
+    if (Abilities.blackoutLeft(room) > 0) phase += ` · ${MapTheme.term("boIcon")}${MapTheme.term("boName")}`;
     $("#tv-phase").textContent = phase;
     const s = roomSettings(room);
     const g = room.game || {};

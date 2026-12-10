@@ -780,6 +780,7 @@ const Game = (() => {
       fx: mode.getFx(),
       visionRadius: R,
       darkness: blackout ? CONFIG.BLACKOUT_DARKNESS : CONFIG.DARKNESS,
+      fogColor: blackout ? MapTheme.term("boFog") || null : null,
       devices: buildDevices(room),
       effects: MissionSys.getEffects(),
       hint: GSM.is("PLAYING") ? MissionSys.nearestHint(room, me.x, me.y) : null,
@@ -827,7 +828,7 @@ const Game = (() => {
     const dis = Abilities.disguiseOf(room, Net.myId);
     const mb = GameModeManager.get(room).banner(room);   // 얼음 · 보호 · 술래 출발 · 얼음에 갇힘
     if (mb) return UI.setBanner(mb[0], mb[1]);
-    if (bo > 0 && !iGhost) return UI.setBanner("blackout", iSab ? `⚡ 정전 중 (${Math.ceil(bo / 1000)})` : `⚡ 정전! 앞이 잘 안 보여요 (${Math.ceil(bo / 1000)})`);
+    if (bo > 0 && !iGhost) return UI.setBanner("blackout", iSab ? `${MapTheme.term("boIcon")} ${MapTheme.term("boSab")} (${Math.ceil(bo / 1000)})` : `${MapTheme.term("boIcon")} ${MapTheme.term("boStu")} (${Math.ceil(bo / 1000)})`);
     if (dis) return UI.setBanner("disguise", `🎭 위장 중 ${Math.ceil((dis.until - Net.now()) / 1000)}초`);
     if (iGhost && GSM.is("PLAYING")) return UI.setBanner("ghost", "👻 유령 — 벽을 통과할 수 있어요 · 미션은 계속 할 수 있어요");
     UI.setBanner("", "");

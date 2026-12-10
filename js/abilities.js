@@ -94,7 +94,7 @@ const Abilities = (() => {
     if (name === "blackout") {
       Net.roomUpdate({ "sabotage/blackoutUntil": t + A.blackout.duration * 1000 });
       ready.blackout = Date.now() + A.blackout.cooldown * 1000;
-      toast("⚡ 정전을 일으켰어요!");
+      toast(`${MapTheme.term("boIcon")} ${MapTheme.term("boStart")}`);
     }
     if (name === "disguise") {
       const others = Roster.ids(room).filter((pid) => pid !== Net.myId && isAlive(room, pid));
