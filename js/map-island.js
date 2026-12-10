@@ -120,7 +120,7 @@ GameMap.registerMap("island", (() => {
     [[400, 420], [620, 300], [860, 330], [1000, 600], [460, 680], [760, 700], [1120, 470]].forEach(([x, y]) => T("palm", x, y));
     F("bush", 700, 470, 790, 520); F("flowers", 820, 520, 960, 570, false);
     F("herbs", 300, 540, 400, 578); T("coconuts", 980, 760, 18, false); T("parrot", 620, 284, 12, false);
-    F("waterfall", 860, 330, 1040, 480, false);
+    F("waterfall", 860, 330, 1040, 480);   // 폭포 웅덩이는 들어갈 수 없음
     // 💧 샘물
     F("pond", 1800, 340, 2010, 490); T("rock", 1680, 470, 22); T("rock", 2100, 520, 20); F("bucket", 2040, 330, 2074, 368);
     // 🗼 등대 (먼 바다의 작은 섬)
@@ -211,15 +211,15 @@ GameMap.registerMap("island", (() => {
     g.fillStyle = sea; g.fillRect(0, 0, W, H);
     g.strokeStyle = "rgba(160,220,255,0.2)"; g.lineWidth = 3;
     for (let y = 30; y < H; y += 70) for (let x = (y % 140) / 2; x < W; x += 180) { g.beginPath(); g.arc(x, y, 18, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-    // 바다 위 길 (섬보다 먼저 → 섬이 길 끝을 덮음)
-    FURNITURE.filter((f) => f.type === "seaPath").forEach((f) => paintThing(g, f, api));
-    // 섬: 얕은 물 테두리 → 모래
+    // 섬 둘레 얕은 물 → 바다 위 길 → 섬 모래
+    //  (얕은 물을 길보다 먼저 그려야 다리 끝이 물에 잠겨 보이지 않음)
     LANDS.forEach((L) => {
       const I = ISLES.find((i) => i[0] === L.id);
       g.fillStyle = "rgba(110,215,235,0.35)"; g.fill(smooth(L.pts, 70, I[1], I[2]));
       g.fillStyle = "rgba(150,230,245,0.5)"; g.fill(smooth(L.pts, 32, I[1], I[2]));
-      g.fillStyle = "#e2c48a"; g.fill(smooth(L.pts));
     });
+    FURNITURE.filter((f) => f.type === "seaPath").forEach((f) => paintThing(g, f, api));
+    LANDS.forEach((L) => { g.fillStyle = "#e2c48a"; g.fill(smooth(L.pts)); });
     // 장소 바닥: 섬 안쪽(모래사장 제외)을 둥글게
     LANDS.forEach((L) => {
       const I = ISLES.find((i) => i[0] === L.id), r = ROOMS.find((x) => x.id === L.id), s = FLOORS[r.floor];
@@ -547,12 +547,13 @@ GameMap.registerMap("island", (() => {
           along(30, (x, y) => { const h = Math.abs(Math.round(x * 13 + y * 7)); g.fillStyle = h % 2 ? "#959ba4" : "#8a9099"; g.beginPath(); g.ellipse(x + (h % 16) - 8, y + ((h >> 2) % 16) - 8, 16, 12, h, 0, 7); g.fill(); });
           g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 2; along(60, (x, y) => { g.beginPath(); g.arc(x, y, 10, 3.5, 5.2); g.stroke(); });
         } else if (kind === "steps") {
-          g.strokeStyle = "rgba(226,196,138,0.55)"; g.lineWidth = pw * 0.8; line(); g.stroke();
+          g.strokeStyle = "#d6b97f"; g.lineWidth = pw; line(); g.stroke();                       // 징검돌 아래 얕은 모래톱 (걷는 폭 전체)
+          g.strokeStyle = "rgba(150,230,245,0.35)"; g.lineWidth = pw * 0.45; line(); g.stroke();
           along(44, (x, y) => { g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(x + 3, y + 5, 26, 20, 0, 0, 7); g.fill(); g.fillStyle = "#9aa0a8"; g.beginPath(); g.ellipse(x, y, 26, 20, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - 7, y - 6, 9, 6, 0, 0, 7); g.fill(); });
         } else {
           // 나무다리 · 판자길 · 흔들다리: 판자 + 난간 밧줄/기둥
           const plank = kind === "rope" ? "#a87b4f" : kind === "deck" ? "#8a6440" : "#9c7048";
-          g.strokeStyle = plank; g.lineWidth = pw - 12; line(); g.stroke();
+          g.strokeStyle = plank; g.lineWidth = pw; line(); g.stroke();
           along(16, (x, y, ux, uy) => { g.strokeStyle = "rgba(60,36,16,0.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - uy * (pw / 2 - 6), y + ux * (pw / 2 - 6)); g.lineTo(x + uy * (pw / 2 - 6), y - ux * (pw / 2 - 6)); g.stroke(); });
           along(64, (x, y, ux, uy) => { g.fillStyle = "#5b3a1c"; [-1, 1].forEach((s2) => { g.beginPath(); g.arc(x + s2 * uy * (pw / 2 - 4), y - s2 * ux * (pw / 2 - 4), 6, 0, 7); g.fill(); }); });
           if (kind === "rope") { g.strokeStyle = "#e2c48a"; g.lineWidth = 2; [-1, 1].forEach((s2) => { g.save(); g.translate(0, 0); g.beginPath(); P.forEach(([px, py], i) => { const n = P[Math.min(i + 1, P.length - 1)], o = P[Math.max(i - 1, 0)]; const dx = n[0] - o[0], dy = n[1] - o[1], L = Math.hypot(dx, dy) || 1; const X = px + s2 * (-dy / L) * (pw / 2 - 4), Y = py + s2 * (dx / L) * (pw / 2 - 4); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); g.restore(); }); }
