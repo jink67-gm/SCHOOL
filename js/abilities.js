@@ -4,6 +4,8 @@
    [방해] 버튼을 누르면 아래 버튼이 열립니다. (교사 설정에서 켜고 끌 수 있음)
      ⚡ 정전     8초 동안 학생 시야가 크게 줄어듦 · 쿨타임 40초 · 유령은 영향 없음
      🔒 문 잠금  고른 교실의 문을 7초 동안 잠금 · 쿨타임 45초 · 한 번에 한 교실만
+     🌊 밀물     (무인도) 고른 섬에 8초 동안 물이 차서 그 섬의 학생이 느려짐 · 문 잠금 자리
+     🌀 어질어질 (놀이공원) 6초 동안 학생들 이동 방향이 거꾸로 · 문 잠금 자리
      🎭 위장     10초 동안 다른 학생의 색으로 변함 · 게임당 2회
    ※ 학생을 탈락시키는 [얼리기]는 modes.js 의 AmongUsMode 에 있습니다.
      (예전의 「3초 동안 멈추는 얼리기」는 탈락 방식 얼리기로 바뀌었어요)
@@ -37,6 +39,28 @@ const Abilities = (() => {
     const d = room && room.disguise && room.disguise[pid];
     return d && d.until > now() ? d : null;
   }
+
+  // 2번 방해 기능 종류: door(학교) · tide(무인도) · dizzy(놀이공원)
+  const ab2Kind = () => (typeof MapTheme !== "undefined" && MapTheme.term("ab2Kind")) || "door";
+  // 🌊 밀물: { room, until }
+  function tideOf(room) {
+    const t = room && room.sabotage && room.sabotage.tide;
+    return t && t.until > now() ? t : null;
+  }
+  // 🌀 어질어질: 남은 시간(ms)
+  function dizzyLeft(room) {
+    const until = room && room.sabotage && room.sabotage.dizzyUntil;
+    return until ? Math.max(0, until - now()) : 0;
+  }
+  // 내 캐릭터에 걸리는 효과 (방해꾼 · 유령은 영향 없음)
+  function affectsMe(room) { return !!room && !Roles.isSaboteur(room, Net.myId) && !isGhost(room, Net.myId); }
+  function mySpeedMult(room, x, y) {
+    const t = tideOf(room);
+    if (!t || !affectsMe(room)) return 1;
+    const rm = GameMap.roomAt(x, y);
+    return rm && (rm.part || rm.id) === t.room ? CONFIG.ABILITIES.tide.slow : 1;
+  }
+  const iAmDizzy = (room) => dizzyLeft(room) > 0 && affectsMe(room);
 
   // 잠긴 문을 맵에 반영 (매 프레임)
   function applyDoorLocks(room) {
@@ -108,16 +132,33 @@ const Abilities = (() => {
       AudioManager.playSFX("disguise");
       toast(`🎭 ${colorOf(Roster.info(room, pick).color).name}색으로 위장했어요! (${A.disguise.duration}초)`);
     }
-    if (name === "lockDoor") openDoorPicker();
+    if (name === "lockDoor") {
+      const kind = ab2Kind();
+      if (kind === "dizzy") {
+        Net.roomUpdate({ "sabotage/dizzyUntil": t + A.dizzy.duration * 1000 });
+        ready.lockDoor = Date.now() + A.lockDoor.cooldown * 1000;
+        AudioManager.playSFX("disguise");
+        toast(`🌀 ${MapTheme.term("ab2Start")} (${A.dizzy.duration}초)`);
+      } else openDoorPicker(kind);
+    }
   }
 
   // ── 문 잠금: 교실 고르기 ──
-  function openDoorPicker() {
+  function openDoorPicker(kind = "door") {
     const box = $("#door-picker");
     const list = $("#door-picker-list");
     list.innerHTML = "";
     GameMap.ROOMS.forEach((r) => {
       const doors = GameMap.DOORS.filter((d) => d.room === r.id);
+      if (kind === "tide") {
+        // 🌊 밀물: 긴급회의 장소(가운데 캠프)를 뺀 섬
+        if (r.id === "camp") return;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn small"; b.textContent = `🌊 ${r.name}`;
+        b.addEventListener("click", () => floodRoom(r.id));
+        list.appendChild(b);
+        return;
+      }
       if (!doors.length) return;
       const b = document.createElement("button");
       b.type = "button";
@@ -144,6 +185,19 @@ const Abilities = (() => {
     ready.lockDoor = Date.now() + A.cooldown * 1000;
     const r = GameMap.ROOMS.find((x) => x.id === roomId);
     toast(`🔒 ${r ? r.name : ""} 문을 잠갔어요! (${A.duration}초)`);
+  }
+
+  // 🌊 밀물: 고른 섬에 물이 참
+  function floodRoom(roomId) {
+    closeDoorPicker();
+    const room = Net.room;
+    if (!canUse(room, "lockDoor")) return;
+    const A = CONFIG.ABILITIES;
+    Net.roomUpdate({ "sabotage/tide": { room: roomId, until: now() + A.tide.duration * 1000 } });
+    AudioManager.playSFX("lockDoor");
+    ready.lockDoor = Date.now() + A.lockDoor.cooldown * 1000;
+    const r = GameMap.ROOMS.find((x) => x.id === roomId);
+    toast(`🌊 ${r ? r.name : ""}에 밀물이 들어와요! (${A.tide.duration}초)`);
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -194,7 +248,7 @@ const Abilities = (() => {
       b.addEventListener("pointerdown", (e) => { e.preventDefault(); use(b.dataset.ability); });
     });
     $("#door-picker-close").addEventListener("click", closeDoorPicker);
-    // PC: 숫자키 1 정전 · 2 문 잠금 · 3 위장  ([방해] 버튼을 열지 않아도 바로 사용 가능)
+    // PC: 숫자키 1 정전 · 2 문 잠금(밀물 · 어질어질) · 3 위장  ([방해] 버튼을 열지 않아도 바로 사용 가능)
     Input.onAction((name) => {
       const map = { ability1: "blackout", ability2: "lockDoor", ability3: "disguise" };
       if (map[name] && GSM.is("PLAYING")) use(map[name]);
@@ -204,5 +258,6 @@ const Abilities = (() => {
   return {
     init, resetLocal, afterMeeting, use, updateButtons, closeDoorPicker,
     isGhost, isAlive, blackoutLeft, disguiseOf, applyDoorLocks, cooldownLeft,
+    tideOf, dizzyLeft, mySpeedMult, iAmDizzy,
   };
 })();

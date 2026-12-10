@@ -243,7 +243,7 @@ const UI = (() => {
       items.push(["술래 수", s.taggers === "auto" ? "자동" : s.taggers + "명"], ["잡기 쿨타임", s.tagCooldown + "초"],
         ["땡 시간", s.rescueHold + "초"], ["땡 후 보호", s.protectSec + "초"]);
     } else {
-      const ab = [["blackout", MapTheme.term("boName")], ["lockDoor", "문 잠금"], ["disguise", "위장"]].filter(([k]) => s[k]).map(([, t]) => t);
+      const ab = [["blackout", MapTheme.term("boName")], ["lockDoor", MapTheme.term("ab2Name")], ["disguise", "위장"]].filter(([k]) => s[k]).map(([, t]) => t);
       if (forTeacher) items.push(["방해꾼 배정", s.saboteurPick === "teacher" ? "직접 선택" : "자동"]);
       const cnt = s.saboteurs === "auto" ? (playerCount ? `추천 ${Roles.saboteurCount(playerCount, "auto")}명` : "추천") : s.saboteurs + "명";
       items.push(["방해꾼 수", cnt], ["얼리기 쿨타임", s.freezeCooldown + "초"],
@@ -518,7 +518,7 @@ const UI = (() => {
     if (show.report) parts.push("R 신고·회의");
     if (show.rescue) parts.push("R 누르고 있기 = 땡");
     if (show.catch) parts.push("Q/스페이스 " + (show.sabotage ? "얼리기" : "잡기"));
-    if (show.sabotage) parts.push(`F 방해 (1 ${MapTheme.term("boName")} · 2 문 잠금 · 3 위장)`);
+    if (show.sabotage) parts.push(`F 방해 (1 ${MapTheme.term("boName")} · 2 ${MapTheme.term("ab2Name")} · 3 위장)`);
     parts.push("M 지도", "ESC 설정");
     return parts.join(" · ");
   }

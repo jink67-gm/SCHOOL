@@ -65,7 +65,7 @@ const SettingsMenu = (() => {
     if (!mode || mode.id === GAME_MODES.AMONG_US) {
       if (role === "saboteur") {
         rows.push(["얼리기 (방해꾼)", "학생 옆에서 Q 또는 스페이스", "[얼리기] 버튼"]);
-        rows.push(["방해 (방해꾼)", `F 로 열기 · 1 ${MapTheme.term("boName")} · 2 문 잠금 · 3 위장`, `[방해] 버튼 → ${MapTheme.term("boName")}·문 잠금·위장`]);
+        rows.push(["방해 (방해꾼)", `F 로 열기 · 1 ${MapTheme.term("boName")} · 2 ${MapTheme.term("ab2Name")} · 3 위장`, `[방해] 버튼 → ${MapTheme.term("boName")}·${MapTheme.term("ab2Name")}·위장`]);
       } else rows.push(["신고 · 긴급회의", `얼음 흔적 옆 / ${MapTheme.term("meetingPlace")} 긴급회의 장소 앞에서 R`, "[신고] 버튼"]);
     }
     rows.push(["미션 안에서", "숫자키 · Enter(확인) · Esc(나가기)", "화면 버튼 · 슬라이더 · 끌어다 놓기"]);

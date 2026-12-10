@@ -32,6 +32,7 @@ const MapTheme = (() => {
         repair: "학교 복구율", mapTitle: "학교 지도", win: "학교 복구 성공!", lose: "학교 복구 실패",
         timeUp: "제한 시간 안에 학교를 모두 복구하지 못했어요.", fakeNote: "(학교 복구율은 오르지 않아요 · 나만 보여요)",
         meetingPlace: "중앙 복도", boIcon: "⚡", boName: "정전", boStart: "정전을 일으켰어요!", boSab: "정전 중", boStu: "정전! 앞이 잘 안 보여요",
+        ab2Kind: "door", ab2Icon: "🔒", ab2Name: "문 잠금", ab2Pick: "🔒 잠글 교실 고르기",
         ftStudent: "미션을 해결해 학교를 복구하세요.", sabGoal: "학교 복구를 막으세요.", auStudent: "학교의 미션을 해결하세요.",
       },
     },
@@ -70,6 +71,7 @@ const MapTheme = (() => {
         repair: "구조 신호", mapTitle: "섬 지도", win: "구조 신호 완성! 무인도 탈출 성공!", lose: "구조 실패",
         timeUp: "제한 시간 안에 구조 신호를 완성하지 못했어요.", fakeNote: "(구조 신호는 오르지 않아요 · 나만 보여요)",
         meetingPlace: "모닥불 캠프", boIcon: "🌫️", boName: "짙은 안개", boStart: "짙은 안개를 일으켰어요!", boSab: "안개 중", boStu: "짙은 안개! 앞이 잘 안 보여요", boFog: "196,206,216",
+        ab2Kind: "tide", ab2Icon: "🌊", ab2Name: "밀물", ab2Pick: "🌊 밀물이 들어올 섬 고르기", ab2Stu: "밀물! 발이 물에 잠겨 느려져요", ab2Sab: "밀물",
         ftStudent: "미션을 해결해 구조 신호를 완성하세요.", sabGoal: "구조를 막으세요.", auStudent: "섬 곳곳의 미션을 해결하세요.",
       },
     },
@@ -110,6 +112,7 @@ const MapTheme = (() => {
       repair: "놀이공원 재가동", mapTitle: "놀이공원 지도", win: "놀이공원 재개장 성공!", lose: "재개장 실패",
       timeUp: "제한 시간 안에 놀이공원을 다시 움직이지 못했어요.", fakeNote: "(재가동률은 오르지 않아요 · 나만 보여요)",
       meetingPlace: "중앙 광장", boIcon: "⚡", boName: "정전", boStart: "정전을 일으켰어요!", boSab: "정전 중", boStu: "정전! 놀이기구 불이 꺼졌어요",
+      ab2Kind: "dizzy", ab2Icon: "🌀", ab2Name: "어질어질", ab2Start: "커피잔을 빙글빙글 돌렸어요! 학생들 방향이 거꾸로!", ab2Stu: "어질어질! 방향이 거꾸로예요", ab2Sab: "어질어질",
       ftStudent: "미션을 해결해 놀이공원을 다시 움직이세요.", sabGoal: "놀이공원 재개장을 막으세요.", auStudent: "놀이공원 곳곳의 미션을 해결하세요.",
     },
   };
@@ -150,6 +153,11 @@ const MapTheme = (() => {
     // 방해 기능 이름 (무인도는 정전 대신 짙은 안개)
     const bo = document.querySelector('.ab[data-ability="blackout"]');
     if (bo) { bo.querySelector("b").textContent = t.terms.boIcon; bo.querySelector("span").textContent = t.terms.boName; }
+    // 2번 방해 기능 (학교: 문 잠금 · 무인도: 밀물 · 놀이공원: 어질어질)
+    const a2 = document.querySelector('.ab[data-ability="lockDoor"]');
+    if (a2) { a2.querySelector("b").textContent = term("ab2Icon"); a2.querySelector("span").textContent = term("ab2Name"); }
+    const dp = document.querySelector("#door-picker h4");
+    if (dp && dp.firstChild && dp.firstChild.nodeType === 3) dp.firstChild.nodeValue = term("ab2Pick") + " ";
     const mt = document.querySelector("#map-modal-title");
     if (mt) mt.textContent = "🗺 " + t.terms.mapTitle;
     return true;

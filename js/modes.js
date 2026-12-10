@@ -40,7 +40,7 @@ const SETTING_FIELDS = {
     { key: "saboteurPick", label: "방해꾼 배정", options: [["random", "🎲 자동"], ["teacher", "✋ 직접 선택"]], note: "직접 선택: 대기방의 「방해꾼 설정」 칸(또는 [🕵️ 방해꾼 지정])에서 학생을 골라요. 누구를 골랐는지는 선생님 화면에만 보이고 학생에게는 전달되지 않아요." },
     { key: "saboteurs", label: "방해꾼 수", options: [["auto", "추천"], [1, "1명"], [2, "2명"], [3, "3명"]], recommend: "saboteur" },
     { key: "freezeCooldown", label: "얼리기 쿨타임", options: [[20, "20초"], [25, "25초"], [30, "30초"], [35, "35초"]] },
-    { key: "abilities", label: "방해 기능", toggles: [["blackout", "정전(무인도: 안개)"], ["lockDoor", "문 잠금"], ["disguise", "위장"]] },
+    { key: "abilities", label: "방해 기능", toggles: [["blackout", "정전(무인도: 안개)"], ["lockDoor", "문 잠금(무인도: 밀물 · 놀이공원: 어질어질)"], ["disguise", "위장"]] },
     { key: "meetingLimit", label: "긴급회의 횟수", options: [[1, "1회"], [2, "2회"], [3, "3회"]], note: "긴급회의 버튼은 한 사람당 1번씩, 게임 전체로는 이 횟수까지. 얼음 흔적 신고는 따로 셉니다." },
   ],
   extra: [

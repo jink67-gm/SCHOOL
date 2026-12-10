@@ -8,7 +8,7 @@
 const DEBUG_MODE = false;
 
 // 게임 버전 — 메인 화면 아래에 표시됩니다. (새 파일을 올렸는데 예전 버전이 보이면 브라우저가 옛 파일을 기억하는 것)
-const GAME_VERSION = "6-16";
+const GAME_VERSION = "6-17";
 
 // ★ 교사 PIN — [교사용] 버튼을 누르고 이 번호를 넣어야 방을 만들 수 있어요.
 //   (GitHub Pages 에 올리면 누구나 이 파일을 볼 수 있으므로 강한 보안이 아니라
@@ -64,6 +64,8 @@ const CONFIG = {
   ABILITIES: {
     blackout: { duration: 8, cooldown: 40, first: 15 },   // first: 게임 시작 후 처음 쓸 수 있을 때까지(초)
     lockDoor: { duration: 7, cooldown: 45, first: 15 },
+    tide: { duration: 8, slow: 0.45 },               // 무인도 2번 방해: 밀물 (고른 섬에서 학생 느려짐)
+    dizzy: { duration: 6 },                          // 놀이공원 2번 방해: 어질어질 (학생 방향 거꾸로)
     disguise: { duration: 10, uses: 2 },
   },
   BLACKOUT_VISION: 0.35,     // 정전 때 학생 시야 (원래의 35%)

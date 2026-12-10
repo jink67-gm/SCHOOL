@@ -73,6 +73,22 @@ const Renderer = (() => {
       ctx.fillText("🔒", d.x + d.w / 2, d.y + d.h / 2);
     });
 
+    // 🌊 밀물: 고른 섬 위로 출렁이는 물
+    if (view.tide) {
+      const T = view.tide, t = performance.now() / 1000;
+      ctx.save();
+      ctx.fillStyle = `rgba(40,150,220,${0.32 + 0.06 * Math.sin(t * 2)})`;
+      ctx.beginPath(); ctx.ellipse(T.x, T.y, T.rx * 1.05, T.ry * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(T.x, T.y, T.rx * 1.05, T.ry * 1.05, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.strokeStyle = "rgba(220,245,255,0.55)"; ctx.lineWidth = 4;
+      for (let y = T.y - T.ry; y < T.y + T.ry; y += 46) {
+        ctx.beginPath();
+        for (let x = T.x - T.rx * 1.1; x <= T.x + T.rx * 1.1; x += 16) ctx.lineTo(x, y + Math.sin(x / 40 + t * 3 + y) * 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // 미션 장치 · 성공 빛 (2단계)
     if (view.devices) drawDevices(view.devices);
     if (view.effects) drawEffects(view.effects);

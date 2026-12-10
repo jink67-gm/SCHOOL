@@ -782,6 +782,8 @@ const Game = (() => {
       darkness: blackout ? CONFIG.BLACKOUT_DARKNESS : CONFIG.DARKNESS,
       fogColor: blackout ? MapTheme.term("boFog") || null : null,
       devices: buildDevices(room),
+      tide: (() => { const t = Abilities.tideOf(room); const r = t && GameMap.ROOMS.find((x) => x.id === t.room); return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2, rx: r.w / 2.4, ry: r.h / 2.4 } : null; })(),
+      dizzy: Abilities.iAmDizzy(room),
       effects: MissionSys.getEffects(),
       hint: GSM.is("PLAYING") ? MissionSys.nearestHint(room, me.x, me.y) : null,
       emergencyGlow: GSM.is("PLAYING") && mode.meetingsEnabled && !!Meeting.availableAction(room) && Meeting.nearEmergency(me.x, me.y),
@@ -829,6 +831,14 @@ const Game = (() => {
     const mb = GameModeManager.get(room).banner(room);   // 얼음 · 보호 · 술래 출발 · 얼음에 갇힘
     if (mb) return UI.setBanner(mb[0], mb[1]);
     if (bo > 0 && !iGhost) return UI.setBanner("blackout", iSab ? `${MapTheme.term("boIcon")} ${MapTheme.term("boSab")} (${Math.ceil(bo / 1000)})` : `${MapTheme.term("boIcon")} ${MapTheme.term("boStu")} (${Math.ceil(bo / 1000)})`);
+    const tide = Abilities.tideOf(room);
+    if (tide && !iGhost) {
+      const left = Math.ceil((tide.until - Net.now()) / 1000);
+      if (iSab) return UI.setBanner("blackout", `🌊 ${MapTheme.term("ab2Sab")} 중 (${left})`);
+      if (Abilities.mySpeedMult(room, Player.me.x, Player.me.y) < 1) return UI.setBanner("blackout", `🌊 ${MapTheme.term("ab2Stu")} (${left})`);
+    }
+    const dz = Abilities.dizzyLeft(room);
+    if (dz > 0 && !iGhost) return UI.setBanner("blackout", iSab ? `🌀 ${MapTheme.term("ab2Sab")} 중 (${Math.ceil(dz / 1000)})` : `🌀 ${MapTheme.term("ab2Stu")} (${Math.ceil(dz / 1000)})`);
     if (dis) return UI.setBanner("disguise", `🎭 위장 중 ${Math.ceil((dis.until - Net.now()) / 1000)}초`);
     if (iGhost && GSM.is("PLAYING")) return UI.setBanner("ghost", "👻 유령 — 벽을 통과할 수 있어요 · 미션은 계속 할 수 있어요");
     UI.setBanner("", "");
@@ -881,7 +891,13 @@ const Game = (() => {
       mode.frame(dt, room);
       // 움직일 수 없는 때: 얼음(얼음땡) · 얼음에 갇히는 연출(어몽어스) · 환경설정 창
       const frozen = PlayerState.isFrozen(room, Net.myId) || (mode.id === GAME_MODES.AMONG_US && AmongUsMode.freezingNow());
-      if (GSM.canMove() && !frozen && !SettingsMenu.isOpen) Player.updateMe(dt, Input.vector(), settingsOf(room), mode.speedMult(room, Net.myId));
+      if (GSM.canMove() && !frozen && !SettingsMenu.isOpen) {
+        // 🌀 어질어질(방향 거꾸로) · 🌊 밀물(느려짐) — 놀이공원 · 무인도 방해
+        let v = Input.vector();
+        if (Abilities.iAmDizzy(room)) v = { x: -v.x, y: -v.y };
+        const me0 = Player.me;
+        Player.updateMe(dt, v, settingsOf(room), mode.speedMult(room, Net.myId) * Abilities.mySpeedMult(room, me0.x, me0.y));
+      }
       else Player.me.moving = false;
       Player.updateOthers(dt);
       if (Net.isHost) simulateBots(dt, room);
