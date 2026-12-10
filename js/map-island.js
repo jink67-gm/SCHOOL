@@ -112,8 +112,6 @@ GameMap.registerMap("island", (() => {
     F("xmark", 2520, 1680, 2600, 1760, false);
     F("chest", 2200, 1700, 2280, 1760);
     T("rock", 2580, 1460, 24);
-    // 바다의 작은 바위섬 (장식)
-    [[980, 640, 34], [1740, 520, 28], [700, 1340, 30], [1660, 1340, 36], [2040, 1220, 24], [1900, 700, 22]].forEach(([x, y, r]) => T("seaRock", x, y, r, false));
 
     // 미션 장치 위치 (장소마다 3곳 · 덧붙인 조각 안도 가능)
     const DEVICE_SPOTS = {
@@ -218,21 +216,38 @@ GameMap.registerMap("island", (() => {
         if (dist[ny * COLS + nx] > d + 1) { dist[ny * COLS + nx] = d + 1; q.push(nx, ny); }
       });
     }
-    // 얕은 물 → 모래 해안 → 정글 순서로 겹쳐 칠하기 (동그라미라 해안선이 부드러움)
-    [[7, 7, "rgba(90,200,220,0.25)"], [5, 6, "#d9c08a"], [1, 4, "#1f4d2c"]].forEach(([lo, hi, color]) => {
+    // ── 섬 = 한 덩어리 땅 ──
+    //  ▸ 바다는 맵 바깥 둘레(가장자리 2칸)에만 · 장소 사이의 빈 곳은 모두 정글
+    //  ▸ 모래 해변은 바다와 맞닿은 땅에만
+    const N = COLS * ROWS, isSea = new Uint8Array(N), beach = new Uint8Array(N);
+    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
+      const edge = Math.min(cx, cy, COLS - 1 - cx, ROWS - 1 - cy);
+      if (edge <= 1 && !isWalkCell(cx, cy)) isSea[cy * COLS + cx] = 1;
+    }
+    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
+      const i = cy * COLS + cx;
+      if (isSea[i] || isWalkCell(cx, cy)) continue;
+      for (let dy = -2; dy <= 2 && !beach[i]; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && isSea[ny * COLS + nx]) { beach[i] = 1; break; }
+      }
+    }
+    const blob = (color, test, rad = CELL) => {
       g.fillStyle = color; g.beginPath();
       for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-        const d = dist[cy * COLS + cx];
-        if (d < lo || d > hi) continue;
+        if (!test(cy * COLS + cx, cx, cy)) continue;
         const ox = cx * CELL + CELL / 2, oy = cy * CELL + CELL / 2;
-        g.moveTo(ox + CELL, oy); g.arc(ox, oy, CELL, 0, 7);
+        g.moveTo(ox + rad, oy); g.arc(ox, oy, rad, 0, 7);
       }
       g.fill();
-    });
-    // 정글 나무 덮개 (걸을 수 없는 땅 위에)
+    };
+    blob("#1f4d2c", (i, cx, cy) => !isSea[i] && !isWalkCell(cx, cy));            // 정글 바닥
+    blob("#d9c08a", (i) => beach[i]);                                              // 해변 모래
+    blob("rgba(90,200,220,0.25)", (i, cx, cy) => isSea[i] && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; return nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && !isSea[ny * COLS + nx]; }), CELL * 0.8);  // 얕은 물
+    // 정글 나무 덮개 (해변이 아닌 걸을 수 없는 땅 위에 · 고르게)
     for (let cy = 0; cy < ROWS; cy += 2) for (let cx = 0; cx < COLS; cx += 2) {
-      const d = dist[cy * COLS + cx];
-      if (d < 1 || d > 4) continue;
+      const i = cy * COLS + cx;
+      if (isSea[i] || beach[i] || isWalkCell(cx, cy)) continue;
       const x = cx * CELL + ((cx * 13 + cy * 7) % 10), y = cy * CELL + ((cx * 5 + cy * 11) % 10);
       const r = 18 + ((cx * 31 + cy * 17) % 10);
       g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.arc(x + 4, y + 6, r, 0, 7); g.fill();
