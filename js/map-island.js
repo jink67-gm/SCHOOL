@@ -20,7 +20,7 @@ GameMap.registerMap("island", (() => {
       { id: "camp",       name: "모닥불 캠프",   floor: "sand",   main: R(1140, 820, 1640, 1120), parts: [R(1220, 760, 1540, 820), R(1640, 880, 1720, 1060), R(1080, 900, 1140, 1060)] },
       { id: "radio",      name: "무전기 오두막", floor: "hut",    main: R(2140, 800, 2580, 1120), parts: [R(2580, 880, 2700, 1060), R(2220, 1120, 2480, 1180)] },
       { id: "cave",       name: "동굴",         floor: "cave",   main: R(180, 1440, 560, 1800), parts: [R(560, 1520, 760, 1760), R(80, 1560, 180, 1740)] },
-      { id: "beach",      name: "해변",         floor: "sand2",  main: R(900, 1540, 1500, 1820), parts: [R(1500, 1600, 1900, 1820), R(1040, 1480, 1320, 1540)] },
+      { id: "beach",      name: "해변",         floor: "sand2",  main: R(900, 1540, 1500, 1690), parts: [R(1500, 1600, 1900, 1690), R(1040, 1480, 1320, 1540)] },
       { id: "treasure",   name: "보물 지도 바위", floor: "rock2",  main: R(2180, 1420, 2620, 1780), parts: [R(2060, 1520, 2180, 1720), R(2620, 1500, 2720, 1680)] },
     ];
     // 장소를 넉넉하게: 사방으로 GROW 만큼 넓힘 (맵 가장자리 40px 안쪽까지)
@@ -105,7 +105,7 @@ GameMap.registerMap("island", (() => {
     // 해변
     F("sos", 960, 1600, 1260, 1700, false);
     F("umbrella", 1380, 1580, 1460, 1660);
-    F("boat", 1620, 1700, 1800, 1790);
+    F("boat", 1600, 1790, 1780, 1870, false);          // 바다에 떠 있는 보트
     F("shell", 1300, 1760, 1340, 1790, false); F("shell", 1560, 1640, 1600, 1670, false);
     // 보물 지도 바위
     F("bigRock", 2300, 1500, 2520, 1660);
@@ -121,10 +121,31 @@ GameMap.registerMap("island", (() => {
       shipwreck:  [{ x: 470, y: 770 },  { x: 120, y: 980 },  { x: 580, y: 1060 }],
       radio:      [{ x: 2660, y: 960 }, { x: 2180, y: 950 }, { x: 2420, y: 1000 }],
       cave:       [{ x: 120, y: 1650 }, { x: 440, y: 1560 }, { x: 660, y: 1740 }],
-      beach:      [{ x: 1100, y: 1505 }, { x: 1460, y: 1790 }, { x: 1860, y: 1630 }],
+      beach:      [{ x: 1100, y: 1505 }, { x: 1460, y: 1700 }, { x: 1860, y: 1630 }],
       treasure:   [{ x: 2100, y: 1560 }, { x: 2690, y: 1600 }, { x: 2420, y: 1740 }],
     };
-    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, COURTYARDS: [], SPAWN: { x: 1390, y: 970, rad: 130 } };
+    // 🕳️ 비밀 땅굴 (지름길 · 같은 표시끼리 연결)
+    const PORTALS = [
+      { id: "t1a", x: 590, y: 1470, to: "t1b", label: "등대", c: "#ffb347" },
+      { id: "t1b", x: 2700, y: 420, to: "t1a", label: "동굴", c: "#ffb347" },
+      { id: "t2a", x: 140, y: 450, to: "t2b", label: "보물 지도 바위", c: "#7fffd4" },
+      { id: "t2b", x: 2620, y: 1790, to: "t2a", label: "열대 정글", c: "#7fffd4" },
+    ].map((p) => ({ ...p, icon: "🕳️" }));
+    PORTALS.forEach((p) => F("tunnel", p.x - 32, p.y - 32, p.x + 32, p.y + 32, false, { c: p.c, label: p.label }));
+
+    // 🏝️ 섬 풍경 (지나갈 수 있는 장식 · 걷는 길을 막지 않음)
+    F("waterfall", 1700, 470, 1900, 640, false);          // 정글 속 폭포와 작은 웅덩이 (걸을 수 없는 숲 안)
+    F("fallenLog", 760, 1250, 980, 1300, false);          // 쓰러진 나무 (숲 안)
+    F("vineArch", 1620, 1240, 1760, 1330, false);         // 덩굴 (숲 안)
+    F("raft", 1560, 1630, 1730, 1715, false);             // 만들다 만 뗏목 (해변)
+    F("footprints", 1240, 1680, 1420, 1740, false);       // 모래 위 발자국 (해변)
+    T("crab", 1500, 1640, 14, false); T("crab", 1820, 1715, 14, false);
+    T("turtle", 1060, 1705, 20, false);
+    T("bottle", 1900, 1735, 12, false);                    // 쪽지가 든 병
+    T("coconuts", 640, 420, 18, false);                    // 코코넛 더미 (정글)
+    T("parrot", 470, 165, 12, false);                      // 야자수 위 앵무새
+    [[1150, 790], [1630, 790], [1150, 1110], [1630, 1110]].forEach(([x, y]) => T("tikiTorch", x, y, 12, false));   // 캠프 횃불
+    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, PORTALS, COURTYARDS: [], SPAWN: { x: 1390, y: 970, rad: 130 } };
   }
 
   // ── 바닥 무늬 ──
@@ -222,7 +243,9 @@ GameMap.registerMap("island", (() => {
     const N = COLS * ROWS, isSea = new Uint8Array(N), beach = new Uint8Array(N);
     for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
       const edge = Math.min(cx, cy, COLS - 1 - cx, ROWS - 1 - cy);
-      if (edge <= 1 && !isWalkCell(cx, cy)) isSea[cy * COLS + cx] = 1;
+      const x = cx * CELL, y = cy * CELL;
+      const frontSea = x >= 840 && x < 1980 && y >= 1760;          // 해변 앞바다
+      if ((edge <= 1 || frontSea) && !isWalkCell(cx, cy)) isSea[cy * COLS + cx] = 1;
     }
     for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
       const i = cy * COLS + cx;
@@ -260,7 +283,7 @@ GameMap.registerMap("island", (() => {
     ROOMS.forEach((r) => region(g, [r].concat(CORRIDORS.filter((c) => c.part === r.id)), r.floor, 28, roundRect));
     // 가장자리 덤불 · 바위 (걷는 땅 둘레를 들쭉날쭉하게 · 충돌 판정은 바뀌지 않음)
     for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      if (isWalkCell(cx, cy)) continue;
+      if (isWalkCell(cx, cy) || isSea[cy * COLS + cx] || beach[cy * COLS + cx]) continue;   // 바다·해변 쪽은 덤불 없이 열어 둠
       const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => isWalkCell(cx + dx, cy + dy));
       if (!nb.length) continue;
       const h = (cx * 73856093) ^ (cy * 19349663);
@@ -477,6 +500,96 @@ GameMap.registerMap("island", (() => {
         g.strokeStyle = "#e5484d"; g.lineWidth = 10; g.lineCap = "round";
         g.beginPath(); g.moveTo(x + 10, y + 10); g.lineTo(x + w - 10, y + h - 10); g.moveTo(x + w - 10, y + 10); g.lineTo(x + 10, y + h - 10); g.stroke();
         g.lineCap = "butt";
+        return true;
+      case "tunnel": {
+        // 나무 사다리가 걸친 땅굴 입구 + 주변 흙 · 행선지 팻말
+        g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(cx + 3, cy + 6, 34, 26, 0, 0, 7); g.fill();
+        g.fillStyle = "#7a5332"; g.beginPath(); g.ellipse(cx, cy, 34, 28, 0, 0, 7); g.fill();
+        g.fillStyle = "#5b3a1c"; g.beginPath(); g.ellipse(cx, cy, 27, 21, 0, 0, 7); g.fill();
+        const hg = g.createRadialGradient(cx, cy, 2, cx, cy, 22); hg.addColorStop(0, "#000"); hg.addColorStop(1, "#2a1a0c");
+        g.fillStyle = hg; g.beginPath(); g.ellipse(cx, cy, 22, 16, 0, 0, 7); g.fill();
+        g.strokeStyle = "#c9a26b"; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(cx - 8, cy - 20); g.lineTo(cx - 8, cy + 12); g.moveTo(cx + 8, cy - 20); g.lineTo(cx + 8, cy + 12); g.stroke();
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - 8, cy - 14 + k * 8); g.lineTo(cx + 8, cy - 14 + k * 8); g.stroke(); }
+        [[-30, -6], [28, 8], [-20, 22], [24, -20]].forEach(([dx, dy]) => { g.fillStyle = "#80868f"; g.beginPath(); g.ellipse(cx + dx, cy + dy, 7, 5, 0.4, 0, 7); g.fill(); });
+        g.fillStyle = f.c; g.beginPath(); g.arc(cx + 30, cy - 26, 7, 0, 7); g.fill();    // 짝 표시 색
+        g.font = "bold 14px 'Jua', 'Noto Sans KR', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        const t = "🕳️ → " + f.label, tw = g.measureText(t).width + 16;
+        g.fillStyle = "rgba(40,24,10,0.85)"; roundRect(g, cx - tw / 2, cy + 36, tw, 22, 11); g.fill();
+        g.fillStyle = "#fff3d6"; g.fillText(t, cx, cy + 47);
+        return true;
+      }
+      case "waterfall": {
+        // 바위 절벽 · 떨어지는 물 · 물보라 웅덩이
+        g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(cx + 6, cy + 10, w / 2, h / 2.2, 0, 0, 7); g.fill();
+        g.fillStyle = "#6f747c"; g.beginPath(); g.moveTo(x, y + 60); g.quadraticCurveTo(x + 20, y, cx, y + 8); g.quadraticCurveTo(x + w - 20, y, x + w, y + 60); g.lineTo(x + w, y + 80); g.lineTo(x, y + 80); g.closePath(); g.fill();
+        g.fillStyle = "#858b94"; g.beginPath(); g.moveTo(x + 20, y + 50); g.quadraticCurveTo(cx, y + 18, x + w - 20, y + 50); g.lineTo(x + w - 30, y + 70); g.lineTo(x + 30, y + 70); g.closePath(); g.fill();
+        const fg = g.createLinearGradient(0, y + 20, 0, y + 110); fg.addColorStop(0, "#d6f6ff"); fg.addColorStop(1, "#4cc9f0");
+        g.fillStyle = fg; g.fillRect(cx - 22, y + 18, 44, 92);
+        g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 2; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - 15 + k * 10, y + 24); g.lineTo(cx - 15 + k * 10, y + 104); g.stroke(); }
+        const pg = g.createRadialGradient(cx, y + h - 34, 6, cx, y + h - 34, 70); pg.addColorStop(0, "#a8ecff"); pg.addColorStop(1, "#2f8fc9");
+        g.fillStyle = "#5e646c"; g.beginPath(); g.ellipse(cx, y + h - 34, 76, 34, 0, 0, 7); g.fill();
+        g.fillStyle = pg; g.beginPath(); g.ellipse(cx, y + h - 34, 68, 27, 0, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.85)"; [[-14, -16, 8], [10, -18, 7], [0, -8, 6], [22, -8, 5], [-24, -6, 5]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(cx + dx, y + h - 34 + dy, r, 0, 7); g.fill(); });
+        return true;
+      }
+      case "fallenLog":
+        g.save(); g.translate(cx, cy); g.rotate(-0.25);
+        g.fillStyle = "rgba(0,0,0,0.25)"; roundRect(g, -w / 2 + 4, -h / 2 + 6, w, h, h / 2); g.fill();
+        g.fillStyle = "#6e4a28"; roundRect(g, -w / 2, -h / 2, w, h, h / 2); g.fill();
+        g.strokeStyle = "#4a3018"; g.lineWidth = 2; for (let xx = -w / 2 + 30; xx < w / 2 - 20; xx += 40) { g.beginPath(); g.moveTo(xx, -h / 2 + 6); g.lineTo(xx + 10, h / 2 - 6); g.stroke(); }
+        g.fillStyle = "#c9a26b"; g.beginPath(); g.ellipse(w / 2 - 6, 0, 8, h / 2 - 2, 0, 0, 7); g.fill();
+        g.strokeStyle = "#8a5a2e"; [4, 9, 14].forEach((r) => { g.beginPath(); g.ellipse(w / 2 - 6, 0, Math.min(r, 7), Math.min(r, h / 2 - 4), 0, 0, 7); g.stroke(); });
+        g.fillStyle = "#4f8a3c"; [[-40, -h / 2], [10, -h / 2 + 2], [50, h / 2 - 4]].forEach(([dx, dy]) => { g.beginPath(); g.arc(dx, dy, 8, 0, 7); g.fill(); });
+        g.restore();
+        return true;
+      case "vineArch":
+        g.strokeStyle = "#2f7a43"; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y + h); g.quadraticCurveTo(cx, y - 30, x + w, y + h); g.stroke();
+        g.strokeStyle = "#3a8c4e"; g.lineWidth = 3;
+        for (let k = 1; k < 6; k++) { const px = x + (w * k) / 6, py = y + h - Math.sin((k / 6) * Math.PI) * (h + 20); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + 6, py + 24, px - 2, py + 44); g.stroke(); g.fillStyle = "#ff6b9a"; g.beginPath(); g.arc(px - 2, py + 44, 4, 0, 7); g.fill(); }
+        return true;
+      case "raft":
+        g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(x + 4, y + 6, w - 30, h - 10);
+        for (let k = 0; k < 5; k++) { g.fillStyle = k % 2 ? "#9c7048" : "#8a5a2e"; roundRect(g, x, y + k * (h / 5), w - 30 - (k === 4 ? 40 : 0), h / 5 - 3, 6); g.fill(); }
+        g.strokeStyle = "#d9c08a"; g.lineWidth = 3; [x + 30, x + w - 70].forEach((lx) => { g.beginPath(); g.moveTo(lx, y); g.lineTo(lx, y + h - 6); g.stroke(); });
+        g.fillStyle = "#8a5a2e"; roundRect(g, x + w - 26, y + 20, 24, 10, 4); g.fill(); roundRect(g, x + w - 22, y + 44, 22, 10, 4); g.fill();
+        return true;
+      case "footprints":
+        g.fillStyle = "rgba(150,120,70,0.45)";
+        for (let k = 0; k < 7; k++) { const px = x + k * (w / 7), py = y + h / 2 + Math.sin(k * 0.9) * 22 + (k % 2 ? 10 : -10); g.beginPath(); g.ellipse(px, py, 7, 4, 0.3, 0, 7); g.fill(); g.beginPath(); g.arc(px + 8, py - 1, 2.4, 0, 7); g.fill(); }
+        return true;
+      case "crab":
+        g.fillStyle = "#e5484d"; g.beginPath(); g.ellipse(cx, cy, 11, 8, 0, 0, 7); g.fill();
+        g.strokeStyle = "#e5484d"; g.lineWidth = 2; [-1, 1].forEach((s) => { for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx + s * 8, cy - 2 + k * 3); g.lineTo(cx + s * 15, cy + k * 4); g.stroke(); } g.beginPath(); g.arc(cx + s * 12, cy - 9, 4, 0, 7); g.fill(); });
+        g.fillStyle = "#fff"; [-3, 3].forEach((d) => { g.beginPath(); g.arc(cx + d, cy - 7, 2, 0, 7); g.fill(); });
+        return true;
+      case "turtle":
+        g.fillStyle = "#6fb35a"; [[-14, -10], [14, -10], [-14, 10], [14, 10]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(cx + dx, cy + dy, 6, 4, 0, 0, 7); g.fill(); });
+        g.beginPath(); g.arc(cx + 22, cy, 6, 0, 7); g.fill();
+        g.fillStyle = "#3f7a3a"; g.beginPath(); g.ellipse(cx, cy, 18, 14, 0, 0, 7); g.fill();
+        g.strokeStyle = "#2b5a28"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.stroke();
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7); g.lineTo(cx + Math.cos(a) * 16, cy + Math.sin(a) * 12); g.stroke(); }
+        return true;
+      case "bottle":
+        g.save(); g.translate(cx, cy); g.rotate(0.6);
+        g.fillStyle = "rgba(160,230,200,0.75)"; roundRect(g, -6, -10, 12, 22, 4); g.fill(); g.fillRect(-3, -16, 6, 7);
+        g.fillStyle = "#a4703f"; g.fillRect(-3, -19, 6, 4); g.fillStyle = "#f1e3c0"; g.fillRect(-3, -6, 6, 12);
+        g.restore();
+        return true;
+      case "coconuts":
+        [[-8, 4], [8, 4], [0, -6], [-14, -4], [14, -4]].forEach(([dx, dy]) => { g.fillStyle = "#6b4a2a"; g.beginPath(); g.arc(cx + dx, cy + dy, 8, 0, 7); g.fill(); g.fillStyle = "#3d2a18"; g.beginPath(); g.arc(cx + dx - 2, cy + dy - 2, 1.5, 0, 7); g.arc(cx + dx + 2, cy + dy - 2, 1.5, 0, 7); g.fill(); });
+        return true;
+      case "parrot":
+        g.fillStyle = "#e5484d"; g.beginPath(); g.ellipse(cx, cy, 7, 10, 0, 0, 7); g.fill();
+        g.fillStyle = "#3e7bfa"; g.beginPath(); g.ellipse(cx + 4, cy + 4, 4, 8, 0.4, 0, 7); g.fill();
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(cx - 3, cy - 8); g.lineTo(cx - 10, cy - 6); g.lineTo(cx - 4, cy - 4); g.fill();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(cx - 1, cy - 7, 2, 0, 7); g.fill();
+        return true;
+      case "tikiTorch":
+        g.fillStyle = "rgba(255,180,80,0.22)"; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
+        g.fillStyle = "#6e4a28"; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill();
+        g.fillStyle = "#ff8a1f"; g.beginPath(); g.arc(cx, cy - 2, 6, 0, 7); g.fill();
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy - 3, 3, 0, 7); g.fill();
         return true;
       case "seaRock":
         g.fillStyle = "rgba(160,220,255,0.25)"; g.beginPath(); g.ellipse(cx, cy + 4, w / 2 + 10, h / 2 + 6, 0, 0, 7); g.fill();

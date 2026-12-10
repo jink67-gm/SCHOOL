@@ -131,7 +131,17 @@ GameMap.registerMap("park", (() => {
       ticket:   [{ x: 1140, y: 1530 }, { x: 1660, y: 1540 }, { x: 1040, y: 1720 }],
       souvenir: [{ x: 2040, y: 1540 }, { x: 2700, y: 1560 }, { x: 2160, y: 1760 }],
     };
-    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, COURTYARDS: [], SPAWN: { x: 1380, y: 960, rad: 140 } };
+    // 🌀 워프 게이트 (지름길 · 같은 색끼리 연결)
+    const PORTALS = [
+      { id: "w1a", x: 260, y: 600,  to: "w1b", label: "기념품 가게", c: "#b388ff" },
+      { id: "w1b", x: 2650, y: 1790, to: "w1a", label: "관람차", c: "#b388ff" },
+      { id: "w2a", x: 560, y: 800,  to: "w2b", label: "롤러코스터", c: "#4cc9f0" },
+      { id: "w2b", x: 2560, y: 660, to: "w2a", label: "회전목마", c: "#4cc9f0" },
+      { id: "w3a", x: 740, y: 1820, to: "w3b", label: "솜사탕 가게", c: "#ff6b9a" },
+      { id: "w3b", x: 2650, y: 800, to: "w3a", label: "푸드코트", c: "#ff6b9a" },
+    ].map((p) => ({ ...p, icon: "🌀" }));
+    PORTALS.forEach((p) => F("warp", p.x - 34, p.y - 34, p.x + 34, p.y + 34, false, { c: p.c, label: p.label }));
+    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, PORTALS, COURTYARDS: [], SPAWN: { x: 1380, y: 960, rad: 140 } };
   }
 
   // ── 바닥 무늬 ──
@@ -337,6 +347,30 @@ GameMap.registerMap("park", (() => {
     const shadow = (rx, ry) => { g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(cx + 4, cy + 8, rx, ry, 0, 0, 7); g.fill(); };
     const COLORS = ["#e5484d", "#ffd23f", "#3e7bfa", "#39d98a", "#b388ff", "#ff9f43"];
     switch (f.type) {
+      // ════════ 워프 게이트 (빛나는 소용돌이 + 행선지 이름) ════════
+      case "warp": {
+        const c = f.c;
+        g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(cx + 3, cy + 6, 34, 26, 0, 0, 7); g.fill();
+        g.fillStyle = "#3d4450"; g.beginPath(); g.arc(cx, cy, 34, 0, 7); g.fill();
+        g.fillStyle = "#e9edf2"; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
+        const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 27);
+        rg.addColorStop(0, "#ffffff"); rg.addColorStop(0.35, c); rg.addColorStop(1, "#1b1f3a");
+        g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 27, 0, 7); g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 2.5;
+        for (let k = 0; k < 3; k++) {
+          g.beginPath();
+          for (let t = 0; t <= 1; t += 0.05) { const a = k * 2.09 + t * 4.2, r = 4 + t * 20; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r; t ? g.lineTo(px, py) : g.moveTo(px, py); }
+          g.stroke();
+        }
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.fillStyle = i % 2 ? c : "#ffd23f"; g.beginPath(); g.arc(cx + Math.cos(a) * 32, cy + Math.sin(a) * 32, 3, 0, 7); g.fill(); }
+        // 행선지 팻말
+        g.font = "bold 14px 'Jua', 'Noto Sans KR', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        const t = "🌀 → " + f.label, tw = g.measureText(t).width + 16;
+        g.fillStyle = "rgba(20,24,48,0.85)"; roundRect(g, cx - tw / 2, cy + 38, tw, 22, 11); g.fill();
+        g.fillStyle = "#ffffff"; g.fillText(t, cx, cy + 49);
+        return true;
+      }
+
       // ════════ 보이지 않는 벽 ════════
       case "block": return true;
 

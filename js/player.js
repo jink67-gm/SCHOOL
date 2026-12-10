@@ -28,7 +28,31 @@ const Player = (() => {
       GameMap.moveWithCollision(me, v.x * k * sp, v.y * k * sp, CONFIG.PLAYER_RADIUS, me.passWalls || me.ghost);
       if (Math.abs(v.x) > 0.1) me.dir = v.x > 0 ? 1 : -1;
       me.walk += dt * 10;
+      usePortal();
     }
+  }
+
+  // ── 지름길 (놀이공원 워프 게이트 · 무인도 비밀 땅굴) ──
+  //  ▸ 걸어서 올라서면 짝꿍 지름길로 이동 · 도착한 곳에서 한 번 내려와야 다시 탈 수 있음
+  //  ▸ 도착 장소의 문이 잠겨 있으면(방해꾼 문 잠금) 이동하지 않음
+  let portalBlockedMsgAt = 0;
+  function usePortal() {
+    const pad = GameMap.portalAt(me.x, me.y);
+    if (!pad) { me.onPad = null; return; }
+    if (me.onPad === pad.id || performance.now() < (me.portalCool || 0)) return;
+    const dest = GameMap.portalById(pad.to);
+    if (!dest) return;
+    const rm = GameMap.roomAt(dest.x, dest.y);
+    const roomId = rm && (rm.part || rm.id);
+    if (roomId && GameMap.DOORS.some((d) => d.locked && d.room === roomId)) {
+      if (performance.now() - portalBlockedMsgAt > 2500) { portalBlockedMsgAt = performance.now(); if (typeof toast === "function") toast("🔒 도착할 곳의 입구가 잠겨서 지금은 못 가요."); }
+      me.onPad = pad.id;
+      return;
+    }
+    me.x = dest.x; me.y = dest.y; me.moving = false;
+    me.onPad = dest.id; me.portalCool = performance.now() + 800;
+    if (typeof toast === "function") toast(`${pad.icon || "✨"} ${dest.label || "지름길"}(으)로 이동!`);
+    if (typeof AudioManager !== "undefined") { try { AudioManager.playSFX("disguise"); } catch (e) {} }
   }
 
   function placeMe(p) {

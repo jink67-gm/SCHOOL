@@ -16,6 +16,7 @@ const GameMap = (() => {
 
   // 맵 데이터 만드는 도구 (다른 맵 파일에서도 씀)
   const ROOMS = [], CORRIDORS = [], DOORS = [], FURNITURE = [], COURTYARDS = [];
+  const PORTALS = [];        // 지름길: { id, x, y, to, label } — 밟으면 짝(to)으로 순간이동
   const DEVICE_SPOTS = {};
   const SPAWN = { x: 1160, y: 950, rad: 125 };
   const MAPS = {};            // id → { data(), paintBase?(g, api), paintFurniture?(g, f, api) → true면 그렸음, bg? }
@@ -185,6 +186,7 @@ const GameMap = (() => {
     if (key === current) return false;
     const d = MAPS[key].data();
     refill(ROOMS, d.ROOMS); refill(CORRIDORS, d.CORRIDORS); refill(FURNITURE, d.FURNITURE); refill(COURTYARDS, d.COURTYARDS || []);
+    refill(PORTALS, d.PORTALS || []);
     refill(DOORS, d.DOORS.map((x) => ({ ...x, locked: false, horizontal: x.w > x.h })));
     Object.keys(DEVICE_SPOTS).forEach((k) => delete DEVICE_SPOTS[k]);
     Object.assign(DEVICE_SPOTS, d.DEVICE_SPOTS);
@@ -196,6 +198,11 @@ const GameMap = (() => {
     return true;
   }
   function currentId() { return current; }
+
+  // 지름길 위에 서 있는지 (가운데에서 PORTAL_R 안)
+  const PORTAL_R = 30;
+  function portalAt(x, y) { return PORTALS.find((p) => Math.hypot(p.x - x, p.y - y) < PORTAL_R) || null; }
+  function portalById(id) { return PORTALS.find((p) => p.id === id) || null; }
 
   function circleRect(x, y, r, rx, ry, rw, rh) {
     const nx = clamp(x, rx, rx + rw), ny = clamp(y, ry, ry + rh);
@@ -710,6 +717,6 @@ const GameMap = (() => {
   return {
     W, H, CELL, ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS,
     collides, moveWithCollision, lineOfSight, roomAt, getSpawn, getCanvas,
-    isWalkCell, roundRect, use, registerMap, currentId, API,
+    isWalkCell, roundRect, use, registerMap, currentId, API, PORTALS, portalAt, portalById,
   };
 })();
