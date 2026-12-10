@@ -138,6 +138,13 @@ const MapTheme = (() => {
       const b = el.querySelector("b");
       el.firstChild && el.firstChild.nodeType === 3 ? (el.firstChild.nodeValue = t.terms.repair + (b ? " " : "")) : (el.textContent = t.terms.repair);
     });
+    // 방에 들어간 뒤의 제목 = 고른 맵 이름
+    const m = MAP_LIST.find((x) => x.id === key);
+    const lt = document.querySelector("#lobby-map-title");
+    if (lt) lt.textContent = `${m.icon} ${m.name}`;
+    const st = document.querySelector("#story-title");
+    if (st) st.textContent = `${m.icon} ${m.name}`;
+    document.title = `수학 탐험대 · ${m.name}`;
     const mt = document.querySelector("#map-modal-title");
     if (mt) mt.textContent = "🗺 " + t.terms.mapTitle;
     return true;

@@ -8,7 +8,7 @@
 const DEBUG_MODE = false;
 
 // 게임 버전 — 메인 화면 아래에 표시됩니다. (새 파일을 올렸는데 예전 버전이 보이면 브라우저가 옛 파일을 기억하는 것)
-const GAME_VERSION = "6-7";
+const GAME_VERSION = "6-8";
 
 // ★ 교사 PIN — [교사용] 버튼을 누르고 이 번호를 넣어야 방을 만들 수 있어요.
 //   (GitHub Pages 에 올리면 누구나 이 파일을 볼 수 있으므로 강한 보안이 아니라
@@ -19,8 +19,8 @@ const TEACHER_PIN = "5813";
 const GAME_MODES = { FREEZE_TAG: "FREEZE_TAG", AMONG_US: "AMONG_US" };
 
 const CONFIG = {
-  GAME_TITLE: "멈춰버린 학교",
-  GAME_SUBTITLE: "비례식의 비밀",
+  GAME_TITLE: "수학 탐험대",
+  GAME_SUBTITLE: "비밀의 미션",
 
   // ── 인원 ──
   MAX_PLAYERS: 10,

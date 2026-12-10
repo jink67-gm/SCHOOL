@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#070b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>멈춰버린 학교 : 비례식의 비밀</title>
+  <title>수학 탐험대 : 비밀의 미션</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6-7">
-  <link rel="stylesheet" href="css/mission.css?v=6-7">
-  <link rel="stylesheet" href="css/meeting.css?v=6-7">
-  <link rel="stylesheet" href="css/result.css?v=6-7">
-  <link rel="stylesheet" href="css/modes.css?v=6-7">
+  <link rel="stylesheet" href="css/style.css?v=6-8">
+  <link rel="stylesheet" href="css/mission.css?v=6-8">
+  <link rel="stylesheet" href="css/meeting.css?v=6-8">
+  <link rel="stylesheet" href="css/result.css?v=6-8">
+  <link rel="stylesheet" href="css/modes.css?v=6-8">
 </head>
 <body data-state="">
 
@@ -43,8 +43,8 @@
     </div>
 
     <div class="title-card">
-      <h1 class="game-title">멈춰버린 학교</h1>
-      <div class="game-sub">비례식의 비밀</div>
+      <h1 class="game-title">수학 탐험대</h1>
+      <div class="game-sub">비밀의 미션</div>
 
       <label class="field">
         <span>닉네임</span>
@@ -87,6 +87,7 @@
             <button id="btn-show-qr" class="btn small">▦ QR 코드 보기</button>
           </div>
         </div>
+        <div id="lobby-map-title" class="lobby-map-title"></div>
         <div id="lobby-mode" class="lobby-mode"></div>
         <div class="lobby-side">
           <div class="lobby-count" id="lobby-count">1 / 10명</div>
@@ -148,6 +149,7 @@
   <!-- ═════════════ 스토리 ═════════════ -->
   <section id="screen-story" class="screen">
     <div class="story-card">
+      <h2 id="story-title" class="story-title"></h2>
       <div id="story-text" class="story-text"></div>
       <button id="btn-story-ready" class="btn primary big story-btn">게임 시작</button>
       <p id="story-wait" class="muted"></p>
@@ -518,37 +520,37 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <!-- 게임 파일 (순서 중요) · ?v= 는 새 버전을 올렸을 때 브라우저가 옛 파일을 쓰지 않게 하는 표시 -->
-  <script src="js/config.js?v=6-7"></script>
-  <script src="js/units.js?v=6-7"></script>
-  <script src="js/firebase-config.js?v=6-7"></script>
-  <script src="js/utils.js?v=6-7"></script>
-  <script src="js/questions.js?v=6-7"></script>
-  <script src="js/questions-6.js?v=6-7"></script>
-  <script src="js/audio.js?v=6-7"></script>
-  <script src="js/sound.js?v=6-7"></script>
-  <script src="js/state.js?v=6-7"></script>
-  <script src="js/network.js?v=6-7"></script>
-  <script src="js/input.js?v=6-7"></script>
-  <script src="js/map.js?v=6-7"></script>
-  <script src="js/map-island.js?v=6-7"></script>
-  <script src="js/map-park.js?v=6-7"></script>
-  <script src="js/player.js?v=6-7"></script>
-  <script src="js/roles.js?v=6-7"></script>
-  <script src="js/playerState.js?v=6-7"></script>
-  <script src="js/renderer.js?v=6-7"></script>
-  <script src="js/ui.js?v=6-7"></script>
-  <script src="js/mission.js?v=6-7"></script>
-  <script src="js/maps.js?v=6-7"></script>
-  <script src="js/figures.js?v=6-7"></script>
-  <script src="js/minigames.js?v=6-7"></script>
-  <script src="js/abilities.js?v=6-7"></script>
-  <script src="js/meeting.js?v=6-7"></script>
-  <script src="js/modes.js?v=6-7"></script>
-  <script src="js/analytics.js?v=6-7"></script>
-  <script src="js/qr.js?v=6-7"></script>
-  <script src="js/teacher.js?v=6-7"></script>
-  <script src="js/settingsMenu.js?v=6-7"></script>
-  <script src="js/debug.js?v=6-7"></script>
-  <script src="js/game.js?v=6-7"></script>
+  <script src="js/config.js?v=6-8"></script>
+  <script src="js/units.js?v=6-8"></script>
+  <script src="js/firebase-config.js?v=6-8"></script>
+  <script src="js/utils.js?v=6-8"></script>
+  <script src="js/questions.js?v=6-8"></script>
+  <script src="js/questions-6.js?v=6-8"></script>
+  <script src="js/audio.js?v=6-8"></script>
+  <script src="js/sound.js?v=6-8"></script>
+  <script src="js/state.js?v=6-8"></script>
+  <script src="js/network.js?v=6-8"></script>
+  <script src="js/input.js?v=6-8"></script>
+  <script src="js/map.js?v=6-8"></script>
+  <script src="js/map-island.js?v=6-8"></script>
+  <script src="js/map-park.js?v=6-8"></script>
+  <script src="js/player.js?v=6-8"></script>
+  <script src="js/roles.js?v=6-8"></script>
+  <script src="js/playerState.js?v=6-8"></script>
+  <script src="js/renderer.js?v=6-8"></script>
+  <script src="js/ui.js?v=6-8"></script>
+  <script src="js/mission.js?v=6-8"></script>
+  <script src="js/maps.js?v=6-8"></script>
+  <script src="js/figures.js?v=6-8"></script>
+  <script src="js/minigames.js?v=6-8"></script>
+  <script src="js/abilities.js?v=6-8"></script>
+  <script src="js/meeting.js?v=6-8"></script>
+  <script src="js/modes.js?v=6-8"></script>
+  <script src="js/analytics.js?v=6-8"></script>
+  <script src="js/qr.js?v=6-8"></script>
+  <script src="js/teacher.js?v=6-8"></script>
+  <script src="js/settingsMenu.js?v=6-8"></script>
+  <script src="js/debug.js?v=6-8"></script>
+  <script src="js/game.js?v=6-8"></script>
 </body>
 </html>

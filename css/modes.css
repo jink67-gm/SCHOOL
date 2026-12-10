@@ -207,3 +207,6 @@ body.sabotage-open .ability-bar { display: flex !important; }
 /* 출제 단원: 두 칸을 모두 쓰고 한 줄에 단원 하나씩 */
 .sum-row.sum-list { grid-column: 1 / -1; align-items: flex-start; justify-content: flex-start; gap: 18px; }
 .sum-row.sum-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; text-align: left; font-weight: 700; }
+/* 방에 들어간 뒤 보이는 맵 제목 */
+.lobby-map-title { font-family: "Jua", sans-serif; font-size: 26px; color: #ffd23f; text-shadow: 0 2px 0 rgba(0,0,0,.35); white-space: nowrap; }
+.story-title { font-family: "Jua", sans-serif; font-weight: 400; font-size: 34px; color: #ffd23f; margin: 0 0 14px; text-align: center; }
