@@ -142,6 +142,8 @@ const MapTheme = (() => {
     const m = MAP_LIST.find((x) => x.id === key);
     const lt = document.querySelector("#lobby-map-title");
     if (lt) lt.textContent = `${m.icon} ${m.name}`;
+    const sc = document.querySelector("#story-scene");
+    if (sc && typeof SCENES !== "undefined") sc.innerHTML = SCENES[key] || "";
     const st = document.querySelector("#story-title");
     if (st) st.textContent = `${m.icon} ${m.name}`;
     document.title = `수학 탐험대 · ${m.name}`;
@@ -156,3 +158,10 @@ const MapTheme = (() => {
 
   return { apply, term, info, normalize, currentId, THEMES };
 })();
+
+// 첫 화면 배경 (학교 · 섬 · 놀이공원)
+document.addEventListener("DOMContentLoaded", () => {
+  const t = document.querySelector("#title-scene");
+  if (t && typeof SCENES !== "undefined") t.innerHTML = SCENES.title;
+});
+if (document.readyState !== "loading") { const t = document.querySelector("#title-scene"); if (t && typeof SCENES !== "undefined") t.innerHTML = SCENES.title; }

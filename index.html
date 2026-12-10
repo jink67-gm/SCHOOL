@@ -9,37 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6-8">
-  <link rel="stylesheet" href="css/mission.css?v=6-8">
-  <link rel="stylesheet" href="css/meeting.css?v=6-8">
-  <link rel="stylesheet" href="css/result.css?v=6-8">
-  <link rel="stylesheet" href="css/modes.css?v=6-8">
+  <link rel="stylesheet" href="css/style.css?v=6-9">
+  <link rel="stylesheet" href="css/mission.css?v=6-9">
+  <link rel="stylesheet" href="css/meeting.css?v=6-9">
+  <link rel="stylesheet" href="css/result.css?v=6-9">
+  <link rel="stylesheet" href="css/modes.css?v=6-9">
 </head>
 <body data-state="">
 
   <!-- ═════════════ 메인 화면 ═════════════ -->
   <section id="screen-title" class="screen">
-    <div class="title-bg">
-      <svg class="school-svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2540"/><stop offset="1" stop-color="#0d1426"/></linearGradient>
-        </defs>
-        <rect x="90" y="120" width="620" height="180" fill="url(#bld)" stroke="#2c3b63" stroke-width="3"/>
-        <rect x="330" y="50" width="140" height="250" fill="url(#bld)" stroke="#2c3b63" stroke-width="3"/>
-        <circle cx="400" cy="100" r="30" fill="#0b1020" stroke="#4cc9f0" stroke-width="3"/>
-        <line x1="400" y1="100" x2="400" y2="80" stroke="#4cc9f0" stroke-width="3" stroke-linecap="round"/>
-        <line x1="400" y1="100" x2="414" y2="108" stroke="#4cc9f0" stroke-width="3" stroke-linecap="round"/>
-        <g fill="#131c33" stroke="#2c3b63" stroke-width="2">
-          <rect x="120" y="150" width="50" height="40"/><rect x="190" y="150" width="50" height="40"/><rect x="260" y="150" width="50" height="40"/>
-          <rect x="490" y="150" width="50" height="40"/><rect x="560" y="150" width="50" height="40"/><rect x="630" y="150" width="50" height="40"/>
-          <rect x="120" y="220" width="50" height="40"/><rect x="190" y="220" width="50" height="40"/><rect x="260" y="220" width="50" height="40"/>
-          <rect x="490" y="220" width="50" height="40"/><rect x="560" y="220" width="50" height="40"/><rect x="630" y="220" width="50" height="40"/>
-          <rect x="365" y="160" width="70" height="40"/>
-        </g>
-        <rect class="win-glow" x="190" y="220" width="50" height="40" fill="#f5c400"/>
-        <rect class="win-glow d2" x="560" y="150" width="50" height="40" fill="#4cc9f0"/>
-        <rect x="370" y="230" width="60" height="70" fill="#0b1020" stroke="#2c3b63" stroke-width="3"/>
-      </svg>
+    <div class="title-bg" id="title-scene">
     </div>
 
     <div class="title-card">
@@ -148,6 +128,7 @@
 
   <!-- ═════════════ 스토리 ═════════════ -->
   <section id="screen-story" class="screen">
+    <div id="story-scene" class="story-scene"></div>
     <div class="story-card">
       <h2 id="story-title" class="story-title"></h2>
       <div id="story-text" class="story-text"></div>
@@ -520,37 +501,38 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <!-- 게임 파일 (순서 중요) · ?v= 는 새 버전을 올렸을 때 브라우저가 옛 파일을 쓰지 않게 하는 표시 -->
-  <script src="js/config.js?v=6-8"></script>
-  <script src="js/units.js?v=6-8"></script>
-  <script src="js/firebase-config.js?v=6-8"></script>
-  <script src="js/utils.js?v=6-8"></script>
-  <script src="js/questions.js?v=6-8"></script>
-  <script src="js/questions-6.js?v=6-8"></script>
-  <script src="js/audio.js?v=6-8"></script>
-  <script src="js/sound.js?v=6-8"></script>
-  <script src="js/state.js?v=6-8"></script>
-  <script src="js/network.js?v=6-8"></script>
-  <script src="js/input.js?v=6-8"></script>
-  <script src="js/map.js?v=6-8"></script>
-  <script src="js/map-island.js?v=6-8"></script>
-  <script src="js/map-park.js?v=6-8"></script>
-  <script src="js/player.js?v=6-8"></script>
-  <script src="js/roles.js?v=6-8"></script>
-  <script src="js/playerState.js?v=6-8"></script>
-  <script src="js/renderer.js?v=6-8"></script>
-  <script src="js/ui.js?v=6-8"></script>
-  <script src="js/mission.js?v=6-8"></script>
-  <script src="js/maps.js?v=6-8"></script>
-  <script src="js/figures.js?v=6-8"></script>
-  <script src="js/minigames.js?v=6-8"></script>
-  <script src="js/abilities.js?v=6-8"></script>
-  <script src="js/meeting.js?v=6-8"></script>
-  <script src="js/modes.js?v=6-8"></script>
-  <script src="js/analytics.js?v=6-8"></script>
-  <script src="js/qr.js?v=6-8"></script>
-  <script src="js/teacher.js?v=6-8"></script>
-  <script src="js/settingsMenu.js?v=6-8"></script>
-  <script src="js/debug.js?v=6-8"></script>
-  <script src="js/game.js?v=6-8"></script>
+  <script src="js/config.js?v=6-9"></script>
+  <script src="js/scenes.js?v=6-9"></script>
+  <script src="js/units.js?v=6-9"></script>
+  <script src="js/firebase-config.js?v=6-9"></script>
+  <script src="js/utils.js?v=6-9"></script>
+  <script src="js/questions.js?v=6-9"></script>
+  <script src="js/questions-6.js?v=6-9"></script>
+  <script src="js/audio.js?v=6-9"></script>
+  <script src="js/sound.js?v=6-9"></script>
+  <script src="js/state.js?v=6-9"></script>
+  <script src="js/network.js?v=6-9"></script>
+  <script src="js/input.js?v=6-9"></script>
+  <script src="js/map.js?v=6-9"></script>
+  <script src="js/map-island.js?v=6-9"></script>
+  <script src="js/map-park.js?v=6-9"></script>
+  <script src="js/player.js?v=6-9"></script>
+  <script src="js/roles.js?v=6-9"></script>
+  <script src="js/playerState.js?v=6-9"></script>
+  <script src="js/renderer.js?v=6-9"></script>
+  <script src="js/ui.js?v=6-9"></script>
+  <script src="js/mission.js?v=6-9"></script>
+  <script src="js/maps.js?v=6-9"></script>
+  <script src="js/figures.js?v=6-9"></script>
+  <script src="js/minigames.js?v=6-9"></script>
+  <script src="js/abilities.js?v=6-9"></script>
+  <script src="js/meeting.js?v=6-9"></script>
+  <script src="js/modes.js?v=6-9"></script>
+  <script src="js/analytics.js?v=6-9"></script>
+  <script src="js/qr.js?v=6-9"></script>
+  <script src="js/teacher.js?v=6-9"></script>
+  <script src="js/settingsMenu.js?v=6-9"></script>
+  <script src="js/debug.js?v=6-9"></script>
+  <script src="js/game.js?v=6-9"></script>
 </body>
 </html>
