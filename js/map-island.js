@@ -10,308 +10,248 @@
 GameMap.registerMap("island", (() => {
   const { R } = GameMap.API;
 
-  function data() {
-    // 장소: 큰 사각형(main) + 덧붙인 조각(parts) → 들쭉날쭉한 모양
-    const PLACES = [
-      { id: "jungle",     name: "열대 정글",     floor: "grass",  main: R(160, 120, 740, 440),   parts: [R(740, 180, 940, 520), R(280, 440, 600, 540)] },
-      { id: "spring",     name: "샘물",         floor: "grass2", main: R(1220, 140, 1540, 400), parts: [R(1160, 200, 1220, 360), R(1540, 220, 1600, 380), R(1300, 400, 1480, 440)] },
-      { id: "lighthouse", name: "등대",         floor: "rock",   main: R(2240, 80, 2700, 400),  parts: [R(2140, 280, 2240, 500), R(2400, 400, 2640, 460)] },
-      { id: "shipwreck",  name: "난파선",       floor: "deck",   main: R(80, 740, 500, 1160),   parts: [R(500, 840, 620, 1100), R(160, 680, 420, 740)] },
-      { id: "camp",       name: "모닥불 캠프",   floor: "sand",   main: R(1140, 820, 1640, 1120), parts: [R(1220, 760, 1540, 820), R(1640, 880, 1720, 1060), R(1080, 900, 1140, 1060)] },
-      { id: "radio",      name: "무전기 오두막", floor: "hut",    main: R(2140, 800, 2580, 1120), parts: [R(2580, 880, 2700, 1060), R(2220, 1120, 2480, 1180)] },
-      { id: "cave",       name: "동굴",         floor: "cave",   main: R(180, 1440, 560, 1800), parts: [R(560, 1520, 760, 1760), R(80, 1560, 180, 1740)] },
-      { id: "beach",      name: "해변",         floor: "sand2",  main: R(900, 1540, 1500, 1690), parts: [R(1500, 1600, 1900, 1690), R(1040, 1480, 1320, 1540)] },
-      { id: "treasure",   name: "보물 지도 바위", floor: "rock2",  main: R(2180, 1420, 2620, 1780), parts: [R(2060, 1520, 2180, 1720), R(2620, 1500, 2720, 1680)] },
-    ];
-    // 장소를 넉넉하게: 사방으로 GROW 만큼 넓힘 (맵 가장자리 40px 안쪽까지)
-    const GROW = 50, WMAX = GameMap.W - 40, HMAX = GameMap.H - 40;
-    const grow = (r) => R(Math.max(40, r.x - GROW), Math.max(40, r.y - GROW), Math.min(WMAX, r.x + r.w + GROW), Math.min(HMAX, r.y + r.h + GROW));
-    PLACES.forEach((p) => { p.main = grow(p.main); p.parts = p.parts.map(grow); });
-    const ROOMS = PLACES.map((p) => ({ id: p.id, name: p.name, ...p.main, floor: p.floor }));
-    const CORRIDORS = [];
-    PLACES.forEach((p) => p.parts.forEach((r, i) => CORRIDORS.push({ id: `${p.id}_${i}`, name: p.name, ...r, floor: p.floor, part: p.id })));
+  // ═════════════ 무인도 = 여러 섬이 흩어진 군도 (맵 크기 3600×2600) ═════════════
+  //  ▸ 장소마다 따로 떨어진 섬 · 섬과 섬은 바다 위 길(다리 · 모래톱 · 징검돌 · 돌둑길)로 연결
+  //  ▸ 등대는 먼 바다의 작은 섬 → 구불구불한 돌둑길을 건너야 함
+  const SIZE = { W: 3600, H: 2600 };
+  const COAST = 60;                     // 섬 둘레 모래사장 폭 (걸을 수 없음)
+  // 섬 [id, 가운데 x, y, 가로 반지름, 세로 반지름, 모양 씨앗]
+  const ISLES = [
+    ["camp", 1650, 1280, 430, 320, 1], ["jungle", 720, 520, 520, 330, 2], ["spring", 1900, 440, 380, 260, 3],
+    ["lighthouse", 3230, 400, 270, 240, 4], ["radio", 2960, 1250, 380, 330, 5], ["treasure", 2900, 2120, 430, 300, 6],
+    ["beach", 1750, 2200, 520, 280, 7], ["cave", 620, 1990, 430, 330, 8], ["shipwreck", 380, 1240, 300, 200, 9],
+  ];
+  // 울퉁불퉁한 섬 둘레 (씨앗마다 다른 모양)
+  const blob = ([, cx, cy, rx, ry, s]) => Array.from({ length: 40 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 2, k = 1 + 0.11 * Math.sin(3 * a + s * 1.7) + 0.07 * Math.sin(5 * a + s * 2.9) + 0.04 * Math.sin(9 * a + s);
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+  const LANDS = ISLES.map((I) => ({ id: I[0], pts: blob(I) }));
+  // 바다 위 길 [id, 종류, 출발 섬, 도착 섬, 꺾이는 점들] — 양 끝 구간은 가로/세로로
+  //   종류: wood 나무다리 · rope 흔들다리 · sand 모래톱 · stone 돌둑길 · steps 징검돌 · deck 판자길
+  const PATHS = [
+    ["p1", "wood", "camp", "jungle", [[1340, 1180], [1080, 1180], [1080, 780]]],
+    ["p2", "sand", "camp", "spring", [[1700, 1020], [1700, 850], [1850, 850], [1850, 620]]],
+    ["p3", "stone", "spring", "lighthouse", [[2220, 440], [2450, 440], [2450, 230], [2700, 230], [2700, 470], [3020, 470]]],
+    ["p4", "rope", "camp", "radio", [[2010, 1300], [2640, 1300]]],
+    ["p5", "steps", "radio", "treasure", [[2960, 1520], [2960, 1700], [2860, 1700], [2860, 1880]]],
+    ["p6", "wood", "camp", "beach", [[1600, 1540], [1600, 1780], [1720, 1780], [1720, 1980]]],
+    ["p7", "sand", "beach", "cave", [[1290, 2250], [1110, 2250], [1110, 2080], [960, 2080]]],
+    ["p8", "deck", "cave", "shipwreck", [[460, 1640], [460, 1520], [380, 1520], [380, 1400]]],
+    ["p9", "deck", "shipwreck", "jungle", [[620, 1160], [700, 1160], [700, 960], [640, 960], [640, 860]]],
+    ["p10", "steps", "beach", "treasure", [[2210, 2290], [2340, 2290], [2340, 2150], [2520, 2150]]],
+  ];
+  const PATH_W = 96;
+  // 섬 안의 나무 무리 (걸을 수 없음)
+  const CLUMPS = [[560, 470, 60], [940, 420, 50], [1840, 1380, 45], [2000, 360, 40], [3050, 1120, 55], [2780, 2050, 50], [1950, 2150, 45], [520, 2050, 60], [760, 1820, 40]];
 
-    // 구불구불한 오솔길: 꺾이는 점들을 이어 폭 w 의 길을 만듦. 양 끝의 장소(캠프 제외)에는 덩굴 문
+  const inPoly = (x, y, P) => {
+    let c = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const [xi, yi] = P[i], [xj, yj] = P[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const segD = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const edgeD = (x, y, P) => { let m = Infinity; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; m = Math.min(m, segD(x, y, a[0], a[1], b[0], b[1])); } return m; };
+  const landAt = (x, y) => LANDS.find((L) => inPoly(x, y, L.pts)) || null;
+  const onPath = (x, y) => PATHS.some(([, , , , P]) => { for (let i = 0; i < P.length - 1; i++) if (segD(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < PATH_W / 2) return true; return false; });
+  const inClump = (x, y) => CLUMPS.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r);
+  // 칸 종류: 0 바다 · 1 바닷가 모래 · 2 숲 · 3 걷는 땅 · 4 바다 위 길
+  let KIND = null, KCOLS = 0;
+  function computeKinds() {
+    const C = GameMap.CELL; KCOLS = SIZE.W / C; const rows = SIZE.H / C;
+    KIND = new Uint8Array(KCOLS * rows);
+    for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < KCOLS; cx++) {
+      const x = cx * C + C / 2, y = cy * C + C / 2, L = landAt(x, y);
+      let k;
+      if (L) k = inClump(x, y) ? 2 : edgeD(x, y, L.pts) < COAST ? (onPath(x, y) ? 3 : 1) : 3;
+      else k = onPath(x, y) ? 4 : 0;
+      KIND[cy * KCOLS + cx] = k;
+    }
+  }
+  const kindAt = (x, y) => { const C = GameMap.CELL; const cx = Math.floor(x / C), cy = Math.floor(y / C); return cx < 0 || cy < 0 || cx >= KCOLS ? 0 : KIND[cy * KCOLS + cx] || 0; };
+
+  function data() {
+    computeKinds();
+    const NAMES = { camp: "모닥불 캠프", jungle: "열대 정글", spring: "샘물", lighthouse: "등대", radio: "무전기 오두막", treasure: "보물 지도 바위", beach: "해변", cave: "동굴", shipwreck: "난파선" };
+    const FL = { camp: "sand", jungle: "grass", spring: "grass2", lighthouse: "rock", radio: "hut", treasure: "rock2", beach: "sand2", cave: "cave", shipwreck: "deck" };
+    const ROOMS = ISLES.map(([id, cx, cy, rx, ry]) => ({ id, name: NAMES[id], floor: FL[id], ...R(cx - rx * 1.2, cy - ry * 1.2, cx + rx * 1.2, cy + ry * 1.2), lx: cx, ly: cy + ry * 0.72 }));
+    const CORRIDORS = PATHS.map(([id, kind, , , P]) => {
+      const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+      return { id, name: kind === "stone" ? "돌둑길" : kind === "rope" ? "흔들다리" : kind === "sand" ? "모래톱" : kind === "steps" ? "징검돌" : "나무다리",
+               ...R(Math.min(...xs) - PATH_W / 2, Math.min(...ys) - PATH_W / 2, Math.max(...xs) + PATH_W / 2, Math.max(...ys) + PATH_W / 2) };
+    });
+    // 덩굴 문: 길이 섬에 닿는 곳 (캠프 쪽 제외) — 방해꾼 「문 잠금」 때 그 길이 막힘
     const DOORS = [];
-    const path = (id, from, to, pts, w = 120) => {
-      const h = w / 2;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
-        CORRIDORS.push({ id: `${id}_${i}`, name: "오솔길", floor: "path",
-          ...R(Math.min(x1, x2) - h, Math.min(y1, y2) - h, Math.max(x1, x2) + h, Math.max(y1, y2) + h) });
-      }
-      const door = (room, a, b) => {           // a = 장소 쪽 끝점, b = 다음 점
-        if (room === "camp") return;
-        const dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
-        const r = dx ? R(Math.min(a[0], a[0] + dx * 40), a[1] - h, Math.max(a[0], a[0] + dx * 40), a[1] + h)
-                     : R(a[0] - h, Math.min(a[1], a[1] + dy * 40), a[0] + h, Math.max(a[1], a[1] + dy * 40));
-        DOORS.push({ id: `d_${id}_${room}`, room, ...r });
-      };
-      door(from, pts[0], pts[1]);
-      door(to, pts[pts.length - 1], pts[pts.length - 2]);
-    };
-    path("p1", "camp", "spring",       [[1320, 760], [1320, 600], [1440, 600], [1440, 440]]);
-    path("p2", "jungle", "spring",     [[940, 440], [1040, 440], [1040, 300], [1160, 300]]);
-    path("p3", "spring", "lighthouse", [[1600, 300], [1760, 300], [1760, 180], [1960, 180], [1960, 400], [2140, 400]]);
-    path("p4", "jungle", "shipwreck",  [[440, 540], [440, 610], [300, 610], [300, 680]]);
-    path("p5", "shipwreck", "camp",    [[620, 980], [760, 980], [760, 1120], [940, 1120], [940, 980], [1080, 980]]);
-    path("p6", "camp", "radio",        [[1720, 940], [1880, 940], [1880, 860], [2140, 860]]);
-    path("p7", "lighthouse", "radio",  [[2520, 460], [2520, 620], [2380, 620], [2380, 800]]);
-    path("p8", "camp", "beach",        [[1260, 1120], [1260, 1280], [1180, 1280], [1180, 1480]]);
-    path("p9", "shipwreck", "cave",    [[300, 1160], [300, 1300], [400, 1300], [400, 1440]]);
-    path("p10", "cave", "beach",       [[760, 1700], [830, 1700], [830, 1600], [900, 1600]]);
-    path("p11", "beach", "treasure",   [[1900, 1680], [1980, 1680], [1980, 1600], [2060, 1600]]);
-    path("p12", "radio", "treasure",   [[2400, 1180], [2400, 1300], [2300, 1300], [2300, 1420]]);
+    PATHS.forEach(([id, , from, to, P]) => {
+      [[to, P[P.length - 1], P[P.length - 2]], [from, P[0], P[1]]].forEach(([isle, end, next]) => {
+        if (isle === "camp") return;
+        const L = LANDS.find((l) => l.id === isle);
+        const dx = Math.sign(next[0] - end[0]), dy = Math.sign(next[1] - end[1]);
+        let x = end[0], y = end[1];
+        for (let k = 0; k < 400 && inPoly(x, y, L.pts); k++) { x += dx * 5; y += dy * 5; }
+        x -= dx * 30; y -= dy * 30;                                        // 섬 안쪽 바닷가에 문
+        const h = PATH_W / 2 + 6;
+        DOORS.push({ id: `d_${id}_${isle}`, room: isle, ...(dx ? R(x - 20, y - h, x + 20, y + h) : R(x - h, y - 20, x + h, y + 20)) });
+      });
+    });
 
     const FURNITURE = [];
     const F = (type, x1, y1, x2, y2, solid = true, extra = {}) => FURNITURE.push({ type, ...R(x1, y1, x2, y2), solid, ...extra });
     const T = (type, cx, cy, r = 18, solid = true) => F(type, cx - r, cy - r, cx + r, cy + r, solid);
+    PATHS.forEach(([id, kind, , , P]) => F("seaPath", 0, 0, 1, 1, false, { kind, pts: P, pw: PATH_W }));
 
-    // 모닥불 캠프 (긴급회의 · 시작 위치)
-    F("campfire", 1350, 930, 1430, 1010);
-    F("tent", 1160, 830, 1270, 910, true, { c: "#e5484d" });
-    F("tent", 1510, 830, 1620, 910, true, { c: "#3e7bfa" });
-    F("log", 1310, 1070, 1500, 1098);
-    F("log", 1180, 950, 1206, 1050, true, { v: true });
-    F("log", 1574, 950, 1600, 1050, true, { v: true });
-    F("crate", 1150, 1060, 1196, 1106);
-    // 열대 정글
-    [[240, 200], [460, 170], [660, 230], [250, 380], [560, 320], [860, 300], [840, 460]].forEach(([x, y]) => T("palm", x, y));
-    F("bush", 350, 250, 450, 310); F("bush", 760, 200, 840, 250);
-    F("flowers", 400, 380, 540, 430, false);
-    F("herbs", 540, 130, 640, 168);
-    // 샘물
-    F("pond", 1310, 160, 1480, 300);
-    T("rock", 1250, 370, 24); T("rock", 1570, 250, 20);
-    F("bucket", 1500, 352, 1534, 390);
-    // 등대
-    F("lighthouse", 2480, 110, 2660, 290);
-    T("rock", 2290, 120, 30); T("rock", 2650, 360, 26);
-    F("generator", 2290, 320, 2380, 378);
-    // 난파선
-    F("hull", 110, 790, 380, 920);
-    F("mast", 390, 800, 490, 830, false);
-    F("barrel", 110, 1050, 155, 1095); F("barrel", 165, 1080, 210, 1125);
-    F("crate", 400, 1080, 470, 1140); F("crate", 440, 1030, 496, 1076);
-    // 무전기 오두막
-    F("radioDesk", 2380, 830, 2560, 890);
-    F("hammock", 2160, 1060, 2320, 1108, false);
-    F("crate", 2490, 1040, 2566, 1110);
-    F("antenna", 2160, 820, 2200, 860);
-    // 동굴
-    [[240, 1500], [520, 1490], [230, 1760], [520, 1770], [380, 1690], [700, 1570]].forEach(([x, y]) => T("stalagmite", x, y, 22));
-    F("painting", 260, 1446, 520, 1462, false);
-    F("glowMush", 600, 1650, 680, 1710, false);
-    // 해변
-    F("sos", 960, 1600, 1260, 1700, false);
-    F("umbrella", 1380, 1580, 1460, 1660);
-    F("boat", 1600, 1790, 1780, 1870, false);          // 바다에 떠 있는 보트
-    F("shell", 1300, 1760, 1340, 1790, false); F("shell", 1560, 1640, 1600, 1670, false);
-    // 보물 지도 바위
-    F("bigRock", 2300, 1500, 2520, 1660);
-    F("xmark", 2520, 1680, 2600, 1760, false);
-    F("chest", 2200, 1700, 2280, 1760);
-    T("rock", 2580, 1460, 24);
+    // 🔥 모닥불 캠프 (가운데 섬 · 긴급회의 · 시작 위치)
+    F("campfire", 1610, 1240, 1690, 1320);
+    F("tent", 1380, 1060, 1500, 1150, true, { c: "#e5484d" });
+    F("tent", 1800, 1060, 1920, 1150, true, { c: "#3e7bfa" });
+    F("log", 1560, 1410, 1750, 1438);
+    F("log", 1440, 1240, 1466, 1350, true, { v: true });
+    F("log", 1840, 1240, 1866, 1350, true, { v: true });
+    F("crate", 1350, 1380, 1400, 1430);
+    [[1450, 1180], [1860, 1180], [1450, 1460], [1860, 1460]].forEach(([x, y]) => T("tikiTorch", x, y, 12, false));
+    // 🌴 열대 정글
+    [[400, 420], [620, 300], [860, 330], [1000, 600], [460, 680], [760, 700], [1120, 470]].forEach(([x, y]) => T("palm", x, y));
+    F("bush", 700, 470, 790, 520); F("flowers", 820, 520, 960, 570, false);
+    F("herbs", 300, 540, 400, 578); T("coconuts", 980, 760, 18, false); T("parrot", 620, 284, 12, false);
+    F("waterfall", 860, 330, 1040, 480, false);
+    // 💧 샘물
+    F("pond", 1800, 340, 2010, 490); T("rock", 1680, 470, 22); T("rock", 2100, 520, 20); F("bucket", 2040, 330, 2074, 368);
+    // 🗼 등대 (먼 바다의 작은 섬)
+    F("lighthouse", 3200, 250, 3380, 430); T("rock", 3080, 300, 24); F("generator", 3050, 500, 3140, 558);
+    // 📻 무전기 오두막
+    F("radioDesk", 2900, 1060, 3080, 1120); F("antenna", 3110, 1060, 3150, 1100);
+    F("hammock", 2780, 1360, 2940, 1408, false); F("crate", 3150, 1300, 3220, 1366);
+    // 🗺️ 보물 지도 바위
+    F("bigRock", 2830, 2000, 3050, 2160); F("xmark", 3020, 2250, 3100, 2330, false); F("chest", 2650, 2180, 2730, 2240); T("rock", 3150, 1990, 22);
+    // 🏖️ 해변 (바다를 바라보는 모래밭)
+    F("sos", 1520, 2150, 1820, 2250, false); F("umbrella", 1900, 2080, 1980, 2160);
+    F("raft", 1360, 2060, 1530, 2145, false); F("footprints", 1880, 2250, 2060, 2310, false);
+    T("crab", 1450, 2320, 14, false); T("crab", 2100, 2200, 14, false); T("turtle", 1650, 2350, 20, false); T("bottle", 2150, 2330, 12, false);
+    F("boat", 1700, 2520, 1880, 2600, false);
+    // 🦇 동굴
+    [[480, 1780], [760, 2000], [560, 2180], [820, 2160], [400, 1980]].forEach(([x, y]) => T("stalagmite", x, y, 22));
+    F("painting", 520, 1680, 760, 1696, false); F("glowMush", 640, 1880, 720, 1940, false);
+    // ⚓ 난파선
+    F("hull", 220, 1110, 500, 1240); F("mast", 500, 1120, 600, 1150, false);
+    F("barrel", 150, 1170, 195, 1215); F("barrel", 160, 1225, 205, 1270); F("crate", 470, 1300, 530, 1350);
 
-    // 미션 장치 위치 (장소마다 3곳 · 덧붙인 조각 안도 가능)
+    // 미션 장치 위치 (섬마다 3곳)
     const DEVICE_SPOTS = {
-      jungle:     [{ x: 190, y: 300 },  { x: 710, y: 150 },  { x: 900, y: 380 }],
-      spring:     [{ x: 1250, y: 180 }, { x: 1520, y: 180 }, { x: 1190, y: 280 }],
-      lighthouse: [{ x: 2180, y: 460 }, { x: 2560, y: 430 }, { x: 2300, y: 240 }],
-      shipwreck:  [{ x: 470, y: 770 },  { x: 120, y: 980 },  { x: 580, y: 1060 }],
-      radio:      [{ x: 2660, y: 960 }, { x: 2180, y: 950 }, { x: 2420, y: 1000 }],
-      cave:       [{ x: 120, y: 1650 }, { x: 440, y: 1560 }, { x: 660, y: 1740 }],
-      beach:      [{ x: 1100, y: 1505 }, { x: 1460, y: 1700 }, { x: 1860, y: 1630 }],
-      treasure:   [{ x: 2100, y: 1560 }, { x: 2690, y: 1600 }, { x: 2420, y: 1740 }],
+      jungle:     [{ x: 500, y: 560 },  { x: 900, y: 640 }, { x: 760, y: 380 }],
+      shipwreck:  [{ x: 380, y: 1300 }, { x: 570, y: 1240 }, { x: 230, y: 1300 }],
+      cave:       [{ x: 640, y: 1760 }, { x: 920, y: 1980 }, { x: 680, y: 2140 }],
+      spring:     [{ x: 1700, y: 380 }, { x: 2140, y: 420 }, { x: 1950, y: 600 }],
+      lighthouse: [{ x: 3080, y: 420 }, { x: 3250, y: 500 }, { x: 3150, y: 330 }],
+      radio:      [{ x: 2720, y: 1200 }, { x: 3200, y: 1180 }, { x: 3020, y: 1460 }],
+      treasure:   [{ x: 2620, y: 2080 }, { x: 3180, y: 2100 }, { x: 2820, y: 2290 }],
+      beach:      [{ x: 1380, y: 2230 }, { x: 2080, y: 2250 }, { x: 1800, y: 2080 }],
     };
-    // 🕳️ 비밀 땅굴 (지름길 · 같은 표시끼리 연결)
+    // 🕳️ 비밀 땅굴 (지름길)
     const PORTALS = [
-      { id: "t1a", x: 590, y: 1470, to: "t1b", label: "등대", c: "#ffb347" },
-      { id: "t1b", x: 2700, y: 420, to: "t1a", label: "동굴", c: "#ffb347" },
-      { id: "t2a", x: 140, y: 450, to: "t2b", label: "보물 지도 바위", c: "#7fffd4" },
-      { id: "t2b", x: 2620, y: 1790, to: "t2a", label: "열대 정글", c: "#7fffd4" },
+      { id: "t1a", x: 470, y: 2110, to: "t1b", label: "등대", c: "#ffb347" },
+      { id: "t1b", x: 3370, y: 480, to: "t1a", label: "동굴", c: "#ffb347" },
+      { id: "t2a", x: 340, y: 600, to: "t2b", label: "보물 지도 바위", c: "#7fffd4" },
+      { id: "t2b", x: 3200, y: 2120, to: "t2a", label: "열대 정글", c: "#7fffd4" },
     ].map((p) => ({ ...p, icon: "🕳️" }));
     PORTALS.forEach((p) => F("tunnel", p.x - 32, p.y - 32, p.x + 32, p.y + 32, false, { c: p.c, label: p.label }));
 
-    // 🏝️ 섬 풍경 (지나갈 수 있는 장식 · 걷는 길을 막지 않음)
-    F("waterfall", 1700, 470, 1900, 640, false);          // 정글 속 폭포와 작은 웅덩이 (걸을 수 없는 숲 안)
-    F("fallenLog", 760, 1250, 980, 1300, false);          // 쓰러진 나무 (숲 안)
-    F("vineArch", 1620, 1240, 1760, 1330, false);         // 덩굴 (숲 안)
-    F("raft", 1560, 1630, 1730, 1715, false);             // 만들다 만 뗏목 (해변)
-    F("footprints", 1240, 1680, 1420, 1740, false);       // 모래 위 발자국 (해변)
-    T("crab", 1500, 1640, 14, false); T("crab", 1820, 1715, 14, false);
-    T("turtle", 1060, 1705, 20, false);
-    T("bottle", 1900, 1735, 12, false);                    // 쪽지가 든 병
-    T("coconuts", 640, 420, 18, false);                    // 코코넛 더미 (정글)
-    T("parrot", 470, 165, 12, false);                      // 야자수 위 앵무새
-    [[1150, 790], [1630, 790], [1150, 1110], [1630, 1110]].forEach(([x, y]) => T("tikiTorch", x, y, 12, false));   // 캠프 횃불
-    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, PORTALS, COURTYARDS: [], SPAWN: { x: 1390, y: 970, rad: 130 } };
+    return { ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS, PORTALS, COURTYARDS: [], SPAWN: { x: 1650, y: 1280, rad: 130 },
+             walkFn: (x, y) => { const k = kindAt(x, y); return k === 3 || k === 4; } };
   }
 
   // ── 바닥 무늬 ──
   const FLOORS = {
-    sand:   { base: "#d9b878", dots: "#c9a764", ripple: "#e6c98d" },
-    sand2:  { base: "#e2c486", dots: "#d1b071", ripple: "#efd59d" },
-    grass:  { base: "#4f8a3c", dots: "#447a33", blades: "#5e9c49" },
-    grass2: { base: "#5a9444", dots: "#4c833a", blades: "#69a854" },
-    rock:   { base: "#7d838c", dots: "#6c727a", cracks: "#646a72" },
-    rock2:  { base: "#8a8478", dots: "#787266", cracks: "#6f695e" },
-    deck:   { base: "#8a6440", plank: "#6e4e30" },
-    hut:    { base: "#9c7650", plank: "#7d5c3b" },
-    cave:   { base: "#4a4458", dots: "#3e394b", cracks: "#37324a" },
-    path:   { base: "#b8955e", dots: "#a6844f" },
+    sand:   { base: "#dcbd80", dots: "#c9a764", ripple: "#e8cc92" },
+    sand2:  { base: "#e6c98c", dots: "#d1b071", ripple: "#f1d9a4" },
+    grass:  { base: "#5a9444", dots: "#4c833a", blades: "#6fae57" },
+    grass2: { base: "#63a04c", dots: "#548c40", blades: "#78b85e" },
+    rock:   { base: "#868c95", dots: "#737982", cracks: "#6a7079" },
+    rock2:  { base: "#938b7e", dots: "#80796c", cracks: "#766f63" },
+    deck:   { base: "#93693f", plank: "#704f2f" },
+    hut:    { base: "#a27a52", plank: "#7f5d3c" },
+    cave:   { base: "#4d475c", dots: "#3f3a4e", cracks: "#38334a" },
   };
-  // 한 장소(큰 사각형 + 덧붙인 조각) 또는 오솔길 전체를 「하나의 모양」으로 칠함
-  //  ▸ 둥근 모서리 사각형들을 한 번에 채워 이음매가 없음
-  //  ▸ 무늬는 맵 전체 기준 좌표로 찍어서, 조각이 바뀌어도 무늬가 끊기지 않음
   const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
-  function region(g, rects, key, radius, roundRect) {
-    const s = FLOORS[key] || FLOORS.path;
-    // 둥근 사각형 여러 개를 「한 경로」에 모음 (겹친 곳도 하나로 채워짐)
-    const P = new Path2D();
-    rects.forEach((r) => {
-      const k = Math.min(radius, r.w / 2, r.h / 2), x = r.x, y = r.y, w = r.w, h = r.h;
-      P.moveTo(x + k, y); P.arcTo(x + w, y, x + w, y + h, k); P.arcTo(x + w, y + h, x, y + h, k);
-      P.arcTo(x, y + h, x, y, k); P.arcTo(x, y, x + w, y, k); P.closePath();
-    });
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    rects.forEach((r) => { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
-    g.save();
-    g.fillStyle = s.base; g.fill(P, "nonzero");
-    g.clip(P, "nonzero");
+  function texture(g, s, x0, y0, x1, y1) {
+    const grid = (step, fn) => { for (let gy = Math.floor(y0 / step) * step; gy < y1; gy += step) for (let gx = Math.floor(x0 / step) * step; gx < x1; gx += step) fn(gx, gy, hash(gx, gy)); };
     if (s.plank) {
       g.strokeStyle = s.plank; g.lineWidth = 3;
       for (let y = Math.floor(y0 / 26) * 26; y < y1; y += 26) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
       g.lineWidth = 2;
-      for (let y = Math.floor(y0 / 26) * 26; y < y1; y += 26) {
-        const row = Math.round(y / 26);
-        for (let x = Math.floor(x0 / 140) * 140 + (row % 2) * 70; x < x1; x += 140) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 26); g.stroke(); }
-      }
+      for (let y = Math.floor(y0 / 26) * 26; y < y1; y += 26) { const row = Math.round(y / 26); for (let x = Math.floor(x0 / 140) * 140 + (row % 2) * 70; x < x1; x += 140) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 26); g.stroke(); } }
     }
-    const grid = (step, fn) => {
-      for (let gy = Math.floor(y0 / step) * step; gy < y1; gy += step)
-        for (let gx = Math.floor(x0 / step) * step; gx < x1; gx += step) fn(gx, gy, hash(gx, gy));
-    };
     if (s.dots) { g.fillStyle = s.dots; grid(26, (gx, gy, h) => { if (h % 3) g.fillRect(gx + (h % 22), gy + ((h >>> 6) % 22), 3, 3); }); }
-    if (s.ripple) {
-      g.strokeStyle = s.ripple; g.lineWidth = 2;
-      for (let y = Math.floor(y0 / 46) * 46 + 20; y < y1; y += 46) {
-        g.beginPath(); for (let x = Math.floor(x0 / 20) * 20; x <= x1; x += 20) g.lineTo(x, y + Math.sin((x + y) / 40) * 5); g.stroke();
-      }
-    }
-    if (s.blades) {
-      g.strokeStyle = s.blades; g.lineWidth = 2;
-      grid(36, (gx, gy, h) => { if (h % 2) return; const x = gx + (h % 30), y = gy + ((h >>> 7) % 30); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 8); g.moveTo(x, y); g.lineTo(x + 3, y - 8); g.stroke(); });
-    }
-    if (s.cracks) {
-      g.strokeStyle = s.cracks; g.lineWidth = 2;
-      grid(96, (gx, gy, h) => { if (h % 3 === 0) return; const x = gx + (h % 60), y = gy + ((h >>> 8) % 60); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 8); g.lineTo(x + 26, y + 24); g.stroke(); });
-    }
-    g.restore();
+    if (s.ripple) { g.strokeStyle = s.ripple; g.lineWidth = 2; for (let y = Math.floor(y0 / 46) * 46 + 20; y < y1; y += 46) { g.beginPath(); for (let x = Math.floor(x0 / 20) * 20; x <= x1; x += 20) g.lineTo(x, y + Math.sin((x + y) / 40) * 5); g.stroke(); } }
+    if (s.blades) { g.strokeStyle = s.blades; g.lineWidth = 2; grid(36, (gx, gy, h) => { if (h % 2) return; const x = gx + (h % 30), y = gy + ((h >>> 7) % 30); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 8); g.moveTo(x, y); g.lineTo(x + 3, y - 8); g.stroke(); }); }
+    if (s.cracks) { g.strokeStyle = s.cracks; g.lineWidth = 2; grid(96, (gx, gy, h) => { if (h % 3 === 0) return; const x = gx + (h % 60), y = gy + ((h >>> 8) % 60); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 8); g.lineTo(x + 26, y + 24); g.stroke(); }); }
+  }
+  // 섬 둘레를 부드러운 곡선으로
+  function smooth(pts, grow = 0, cx = 0, cy = 0) {
+    const P = new Path2D(), n = pts.length;
+    const q = pts.map(([x, y]) => { if (!grow) return [x, y]; const d = Math.hypot(x - cx, y - cy) || 1; return [x + ((x - cx) / d) * grow, y + ((y - cy) / d) * grow]; });
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(q[n - 1], q[0]); P.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) { const m = mid(q[i], q[(i + 1) % n]); P.quadraticCurveTo(q[i][0], q[i][1], m[0], m[1]); }
+    P.closePath(); return P;
   }
 
-  // ── 섬 전체 그리기: 바다 → 모래 해안 → 정글 → 걸을 수 있는 땅 ──
+  // ── 그리기: 바다 → 바다 위 길 → 섬(얕은 물 · 모래) → 장소 바닥 → 나무 → 물건 → 이름 ──
   function paint(g, api) {
-    const { W, H, CELL, isWalkCell, ROOMS, CORRIDORS, DOORS, FURNITURE, roundRect } = api;
-    // 바다
-    const sea = g.createLinearGradient(0, 0, 0, H);
-    sea.addColorStop(0, "#0d4f7a"); sea.addColorStop(1, "#0a3a5e");
-    g.fillStyle = sea; g.fillRect(0, 0, W, H);
-    g.strokeStyle = "rgba(160,220,255,0.18)"; g.lineWidth = 3;
-    for (let y = 30; y < H; y += 60) {
-      for (let x = (y % 120) / 2; x < W; x += 160) {
-        g.beginPath(); g.arc(x, y, 18, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-      }
-    }
-    // 섬 땅 모양 = 걸을 수 있는 칸에서 일정 거리 안쪽
+    const { W, H, CELL, isWalkCell, ROOMS, FURNITURE, roundRect } = api;
     const COLS = W / CELL, ROWS = H / CELL;
-    const dist = new Float32Array(COLS * ROWS).fill(99);
-    const q = [];
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) if (isWalkCell(cx, cy)) { dist[cy * COLS + cx] = 0; q.push(cx, cy); }
-    for (let i = 0; i < q.length; i += 2) {
-      const cx = q[i], cy = q[i + 1], d = dist[cy * COLS + cx];
-      if (d >= 7) continue;
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
-        const nx = cx + dx, ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return;
-        if (dist[ny * COLS + nx] > d + 1) { dist[ny * COLS + nx] = d + 1; q.push(nx, ny); }
-      });
-    }
-    // ── 섬 = 한 덩어리 땅 ──
-    //  ▸ 바다는 맵 바깥 둘레(가장자리 2칸)에만 · 장소 사이의 빈 곳은 모두 정글
-    //  ▸ 모래 해변은 바다와 맞닿은 땅에만
-    const N = COLS * ROWS, isSea = new Uint8Array(N), beach = new Uint8Array(N);
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      const edge = Math.min(cx, cy, COLS - 1 - cx, ROWS - 1 - cy);
-      const x = cx * CELL, y = cy * CELL;
-      const frontSea = x >= 840 && x < 1980 && y >= 1760;          // 해변 앞바다
-      if ((edge <= 1 || frontSea) && !isWalkCell(cx, cy)) isSea[cy * COLS + cx] = 1;
-    }
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      const i = cy * COLS + cx;
-      if (isSea[i] || isWalkCell(cx, cy)) continue;
-      for (let dy = -2; dy <= 2 && !beach[i]; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const nx = cx + dx, ny = cy + dy;
-        if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && isSea[ny * COLS + nx]) { beach[i] = 1; break; }
-      }
-    }
-    const blob = (color, test, rad = CELL) => {
-      g.fillStyle = color; g.beginPath();
-      for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-        if (!test(cy * COLS + cx, cx, cy)) continue;
-        const ox = cx * CELL + CELL / 2, oy = cy * CELL + CELL / 2;
-        g.moveTo(ox + rad, oy); g.arc(ox, oy, rad, 0, 7);
-      }
-      g.fill();
-    };
-    blob("#1f4d2c", (i, cx, cy) => !isSea[i] && !isWalkCell(cx, cy));            // 정글 바닥
-    blob("#d9c08a", (i) => beach[i]);                                              // 해변 모래
-    blob("rgba(90,200,220,0.25)", (i, cx, cy) => isSea[i] && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; return nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && !isSea[ny * COLS + nx]; }), CELL * 0.8);  // 얕은 물
-    // 정글 나무 덮개 (해변이 아닌 걸을 수 없는 땅 위에 · 고르게)
+    const sea = g.createLinearGradient(0, 0, 0, H);
+    sea.addColorStop(0, "#0f5a88"); sea.addColorStop(1, "#0a3a5e");
+    g.fillStyle = sea; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(160,220,255,0.2)"; g.lineWidth = 3;
+    for (let y = 30; y < H; y += 70) for (let x = (y % 140) / 2; x < W; x += 180) { g.beginPath(); g.arc(x, y, 18, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    // 바다 위 길 (섬보다 먼저 → 섬이 길 끝을 덮음)
+    FURNITURE.filter((f) => f.type === "seaPath").forEach((f) => paintThing(g, f, api));
+    // 섬: 얕은 물 테두리 → 모래
+    LANDS.forEach((L) => {
+      const I = ISLES.find((i) => i[0] === L.id);
+      g.fillStyle = "rgba(110,215,235,0.35)"; g.fill(smooth(L.pts, 70, I[1], I[2]));
+      g.fillStyle = "rgba(150,230,245,0.5)"; g.fill(smooth(L.pts, 32, I[1], I[2]));
+      g.fillStyle = "#e2c48a"; g.fill(smooth(L.pts));
+    });
+    // 장소 바닥: 섬 안쪽(모래사장 제외)을 둥글게
+    LANDS.forEach((L) => {
+      const I = ISLES.find((i) => i[0] === L.id), r = ROOMS.find((x) => x.id === L.id), s = FLOORS[r.floor];
+      g.save(); g.clip(smooth(L.pts, -COAST + 6, I[1], I[2]));
+      g.fillStyle = s.base; g.fillRect(r.x, r.y, r.w, r.h); texture(g, s, r.x, r.y, r.x + r.w, r.y + r.h);
+      g.restore();
+    });
+    // 나무 무리
     for (let cy = 0; cy < ROWS; cy += 2) for (let cx = 0; cx < COLS; cx += 2) {
-      const i = cy * COLS + cx;
-      if (isSea[i] || beach[i] || isWalkCell(cx, cy)) continue;
-      const x = cx * CELL + ((cx * 13 + cy * 7) % 10), y = cy * CELL + ((cx * 5 + cy * 11) % 10);
-      const r = 18 + ((cx * 31 + cy * 17) % 10);
-      g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.arc(x + 4, y + 6, r, 0, 7); g.fill();
+      if (KIND[cy * COLS + cx] !== 2) continue;
+      const x = cx * CELL + ((cx * 13 + cy * 7) % 10), y = cy * CELL + ((cx * 5 + cy * 11) % 10), r = 22 + ((cx * 31 + cy * 17) % 10);
+      g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.arc(x + 5, y + 7, r, 0, 7); g.fill();
       g.fillStyle = (cx + cy) % 4 === 0 ? "#2f7a43" : "#28683a"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
       g.fillStyle = "rgba(120,200,110,0.25)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.45, 0, 7); g.fill();
     }
-    // 걸을 수 있는 땅
-    //  ① 오솔길 전체를 한 모양으로 (아래에 깔림)  ② 장소마다 큰 사각형 + 조각을 한 모양으로 (위에 덮음)
-    region(g, CORRIDORS.filter((c) => !c.part).concat(DOORS), "path", 40, roundRect);
-    ROOMS.forEach((r) => region(g, [r].concat(CORRIDORS.filter((c) => c.part === r.id)), r.floor, 28, roundRect));
-    // 가장자리 덤불 · 바위 (걷는 땅 둘레를 들쭉날쭉하게 · 충돌 판정은 바뀌지 않음)
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
-      if (isWalkCell(cx, cy) || isSea[cy * COLS + cx] || beach[cy * COLS + cx]) continue;   // 바다·해변 쪽은 덤불 없이 열어 둠
-      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => isWalkCell(cx + dx, cy + dy));
-      if (!nb.length) continue;
-      const h = (cx * 73856093) ^ (cy * 19349663);
-      if ((h & 3) === 0) continue;                         // 군데군데 비워서 불규칙하게
-      const x = cx * CELL + CELL / 2, y = cy * CELL + CELL / 2;
-      const r = 11 + (Math.abs(h) % 9);
-      const [dx, dy] = nb[0];
-      const ox = x + dx * (4 + (Math.abs(h >> 3) % 6)), oy = y + dy * (4 + (Math.abs(h >> 5) % 6));
-      if ((Math.abs(h >> 7) % 7) === 0) {                  // 가끔 바위
-        g.fillStyle = "#6f747c"; g.beginPath(); g.ellipse(ox, oy, r * 0.8, r * 0.6, 0.3, 0, 7); g.fill();
-        g.fillStyle = "rgba(255,255,255,0.15)"; g.beginPath(); g.ellipse(ox - 3, oy - 3, r * 0.35, r * 0.25, 0.3, 0, 7); g.fill();
-      } else {
-        g.fillStyle = (Math.abs(h >> 9) % 3) ? "#2f7a43" : "#3a8c4e"; g.beginPath(); g.arc(ox, oy, r, 0, 7); g.fill();
-        g.fillStyle = "rgba(140,210,120,0.22)"; g.beginPath(); g.arc(ox - r * 0.3, oy - r * 0.3, r * 0.45, 0, 7); g.fill();
-      }
-    }
-    // 물건
-    FURNITURE.filter((f) => !f.solid).forEach((f) => paintThing(g, f, api));
+    // 섬 바닷가를 따라 야자수 몇 그루 (모래사장 위 · 걷는 길은 피함)
+    LANDS.forEach((L, li) => L.pts.forEach((p, i) => {
+      if ((i + li) % 5) return;
+      const I = ISLES.find((x) => x[0] === L.id), d = Math.hypot(p[0] - I[1], p[1] - I[2]) || 1;
+      const x = p[0] - ((p[0] - I[1]) / d) * 30, y = p[1] - ((p[1] - I[2]) / d) * 30;
+      if (onPath(x, y)) return;
+      paintThing(g, { type: "palm", x: x - 18, y: y - 18, w: 36, h: 36 }, api);
+    }));
+    FURNITURE.filter((f) => !f.solid && f.type !== "seaPath").forEach((f) => paintThing(g, f, api));
     FURNITURE.filter((f) => f.solid).forEach((f) => paintThing(g, f, api));
-    // 장소 이름 (나무 팻말)
     g.textAlign = "center"; g.textBaseline = "middle";
     ROOMS.forEach((r) => {
-      g.font = "bold 22px 'Jua', 'Noto Sans KR', sans-serif";
-      const tw = g.measureText(r.name).width + 30;
-      const lx = r.x + r.w / 2, ly = r.y + r.h - 22;
-      g.fillStyle = "rgba(0,0,0,0.3)"; roundRect(g, lx - tw / 2 + 3, ly - 14, tw, 32, 8); g.fill();
-      g.fillStyle = "#8a5a2e"; roundRect(g, lx - tw / 2, ly - 17, tw, 32, 8); g.fill();
-      g.strokeStyle = "#5b3a1c"; g.lineWidth = 2; roundRect(g, lx - tw / 2, ly - 17, tw, 32, 8); g.stroke();
+      g.font = "bold 24px 'Jua', 'Noto Sans KR', sans-serif";
+      const tw = g.measureText(r.name).width + 32, lx = r.lx, ly = r.ly;
+      g.fillStyle = "rgba(0,0,0,0.3)"; roundRect(g, lx - tw / 2 + 3, ly - 14, tw, 34, 8); g.fill();
+      g.fillStyle = "#8a5a2e"; roundRect(g, lx - tw / 2, ly - 17, tw, 34, 8); g.fill();
+      g.strokeStyle = "#5b3a1c"; g.lineWidth = 2; roundRect(g, lx - tw / 2, ly - 17, tw, 34, 8); g.stroke();
       g.fillStyle = "#fff3d6"; g.fillText(r.name, lx, ly);
     });
   }
@@ -591,6 +531,44 @@ GameMap.registerMap("island", (() => {
         g.fillStyle = "#ff8a1f"; g.beginPath(); g.arc(cx, cy - 2, 6, 0, 7); g.fill();
         g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy - 3, 3, 0, 7); g.fill();
         return true;
+      case "seaPath": {
+        // 바다 위 길: 꺾이는 점들을 따라 종류별로 그림
+        const P = f.pts, pw = f.pw, kind = f.kind;
+        const line = () => { g.beginPath(); P.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); };
+        g.lineCap = "round"; g.lineJoin = "round";
+        g.strokeStyle = "rgba(150,230,245,0.45)"; g.lineWidth = pw + 50; line(); g.stroke();      // 길 둘레 얕은 물
+        g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = pw; g.save(); g.translate(5, 8); line(); g.stroke(); g.restore();
+        const along = (step, fn) => { for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1], L = Math.hypot(bx - ax, by - ay); for (let t = 0; t <= L; t += step) fn(ax + ((bx - ax) * t) / L, ay + ((by - ay) * t) / L, (bx - ax) / L, (by - ay) / L); } };
+        if (kind === "sand") {
+          g.strokeStyle = "#e2c48a"; g.lineWidth = pw; line(); g.stroke();
+          g.fillStyle = "#cfae72"; along(34, (x, y) => { g.beginPath(); g.arc(x + ((x * 7) % 20) - 10, y + ((y * 3) % 20) - 10, 3, 0, 7); g.fill(); });
+        } else if (kind === "stone") {
+          g.strokeStyle = "#7d838c"; g.lineWidth = pw; line(); g.stroke();
+          along(30, (x, y) => { const h = Math.abs(Math.round(x * 13 + y * 7)); g.fillStyle = h % 2 ? "#959ba4" : "#8a9099"; g.beginPath(); g.ellipse(x + (h % 16) - 8, y + ((h >> 2) % 16) - 8, 16, 12, h, 0, 7); g.fill(); });
+          g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 2; along(60, (x, y) => { g.beginPath(); g.arc(x, y, 10, 3.5, 5.2); g.stroke(); });
+        } else if (kind === "steps") {
+          g.strokeStyle = "rgba(226,196,138,0.55)"; g.lineWidth = pw * 0.8; line(); g.stroke();
+          along(44, (x, y) => { g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(x + 3, y + 5, 26, 20, 0, 0, 7); g.fill(); g.fillStyle = "#9aa0a8"; g.beginPath(); g.ellipse(x, y, 26, 20, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - 7, y - 6, 9, 6, 0, 0, 7); g.fill(); });
+        } else {
+          // 나무다리 · 판자길 · 흔들다리: 판자 + 난간 밧줄/기둥
+          const plank = kind === "rope" ? "#a87b4f" : kind === "deck" ? "#8a6440" : "#9c7048";
+          g.strokeStyle = plank; g.lineWidth = pw - 12; line(); g.stroke();
+          along(16, (x, y, ux, uy) => { g.strokeStyle = "rgba(60,36,16,0.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - uy * (pw / 2 - 6), y + ux * (pw / 2 - 6)); g.lineTo(x + uy * (pw / 2 - 6), y - ux * (pw / 2 - 6)); g.stroke(); });
+          along(64, (x, y, ux, uy) => { g.fillStyle = "#5b3a1c"; [-1, 1].forEach((s2) => { g.beginPath(); g.arc(x + s2 * uy * (pw / 2 - 4), y - s2 * ux * (pw / 2 - 4), 6, 0, 7); g.fill(); }); });
+          if (kind === "rope") { g.strokeStyle = "#e2c48a"; g.lineWidth = 2; [-1, 1].forEach((s2) => { g.save(); g.translate(0, 0); g.beginPath(); P.forEach(([px, py], i) => { const n = P[Math.min(i + 1, P.length - 1)], o = P[Math.max(i - 1, 0)]; const dx = n[0] - o[0], dy = n[1] - o[1], L = Math.hypot(dx, dy) || 1; const X = px + s2 * (-dy / L) * (pw / 2 - 4), Y = py + s2 * (dx / L) * (pw / 2 - 4); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); g.restore(); }); }
+        }
+        g.lineCap = "butt"; g.lineJoin = "miter";
+        return true;
+      }
+      case "bridge": {
+        // 밧줄 난간이 있는 나무다리
+        g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(x + 6, y + 10, w, h);
+        g.fillStyle = "#9c7048"; g.fillRect(x, y, w, h);
+        g.strokeStyle = "#6e4a28"; g.lineWidth = 3; for (let xx = x + 16; xx < x + w; xx += 20) { g.beginPath(); g.moveTo(xx, y + 2); g.lineTo(xx, y + h - 2); g.stroke(); }
+        g.fillStyle = "#5b3a1c"; for (let xx = x; xx <= x + w; xx += 60) { g.beginPath(); g.arc(xx, y, 6, 0, 7); g.arc(xx, y + h, 6, 0, 7); g.fill(); }
+        g.strokeStyle = "#e2c48a"; g.lineWidth = 2; [y, y + h].forEach((yy) => { g.beginPath(); for (let xx = x; xx <= x + w; xx += 60) g.quadraticCurveTo(xx - 30, yy + 8, xx, yy); g.stroke(); });
+        return true;
+      }
       case "seaRock":
         g.fillStyle = "rgba(160,220,255,0.25)"; g.beginPath(); g.ellipse(cx, cy + 4, w / 2 + 10, h / 2 + 6, 0, 0, 7); g.fill();
         g.fillStyle = "#d9c08a"; g.beginPath(); g.ellipse(cx, cy, w / 2 + 2, h / 2 - 2, 0.4, 0, 7); g.fill();
@@ -605,5 +583,5 @@ GameMap.registerMap("island", (() => {
     return false;
   }
 
-  return { data, paint, paintFurniture: (g, f, api) => paintThing(g, f, api), bg: "assets/images/map-island.png" };
+  return { size: SIZE, data, paint, paintFurniture: (g, f, api) => paintThing(g, f, api), bg: "assets/images/map-island.png" };
 })());

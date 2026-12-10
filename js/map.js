@@ -10,8 +10,10 @@
    ===================================================================== */
 
 const GameMap = (() => {
-  const W = 2800, H = 1900, CELL = 20;
-  const COLS = W / CELL, ROWS = H / CELL;
+  // 맵 크기 (맵마다 다를 수 있음: registerMap 의 size)
+  let W = 2800, H = 1900;
+  const CELL = 20;
+  let COLS = W / CELL, ROWS = H / CELL;
   const R = (x1, y1, x2, y2) => ({ x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
 
   // 맵 데이터 만드는 도구 (다른 맵 파일에서도 씀)
@@ -162,7 +164,8 @@ const GameMap = (() => {
   MAPS.school = { data: schoolData, bg: "assets/images/map.png" };
 
   // ── 격자 만들기 ──
-  const walk = new Uint8Array(COLS * ROWS); // 1 = 걸을 수 있음
+  let walk = new Uint8Array(COLS * ROWS); // 1 = 걸을 수 있음 (맵을 바꾸면 새로 만듦)
+  let walkFn = null;                        // 모양으로 정하는 걸을 수 있는 곳 (무인도처럼 사각형이 아닌 맵)
   // (좌표가 20의 배수가 아니어도 안전하게 칸으로 바꿉니다)
   const markWalk = (r) => {
     for (let cy = Math.floor(r.y / CELL); cy < Math.ceil((r.y + r.h) / CELL); cy++)
@@ -170,9 +173,13 @@ const GameMap = (() => {
   };
   function rebuildWalk() {
     walk.fill(0);
-    ROOMS.forEach(markWalk);
-    CORRIDORS.forEach(markWalk);
+    // 모양으로 정하는 맵(walkFn)은 장소 사각형을 걷는 곳으로 쓰지 않음 (이름 표시용) · walk: true 인 길(다리)만
+    if (!walkFn) { ROOMS.forEach(markWalk); CORRIDORS.forEach(markWalk); }
+    else CORRIDORS.filter((c) => c.walk).forEach(markWalk);
     DOORS.forEach(markWalk);
+    if (walkFn) for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
+      if (walkFn(cx * CELL + CELL / 2, cy * CELL + CELL / 2)) walk[cy * COLS + cx] = 1;
+    }
   }
 
   const isWalkCell = (cx, cy) => cx >= 0 && cy >= 0 && cx < COLS && cy < ROWS && walk[cy * COLS + cx] === 1;
@@ -184,7 +191,11 @@ const GameMap = (() => {
   function use(id) {
     const key = MAPS[id] ? id : "school";
     if (key === current) return false;
+    const size = MAPS[key].size || { W: 2800, H: 1900 };
+    W = size.W; H = size.H; COLS = W / CELL; ROWS = H / CELL;
+    walk = new Uint8Array(COLS * ROWS);
     const d = MAPS[key].data();
+    walkFn = d.walkFn || null;
     refill(ROOMS, d.ROOMS); refill(CORRIDORS, d.CORRIDORS); refill(FURNITURE, d.FURNITURE); refill(COURTYARDS, d.COURTYARDS || []);
     refill(PORTALS, d.PORTALS || []);
     refill(DOORS, d.DOORS.map((x) => ({ ...x, locked: false, horizontal: x.w > x.h })));
@@ -707,7 +718,7 @@ const GameMap = (() => {
 
   // 다른 맵 파일이 그릴 때 쓰는 도구
   const API = {
-    W, H, CELL, R, ROOMS, CORRIDORS, DOORS, FURNITURE, COURTYARDS,
+    get W() { return W; }, get H() { return H; }, CELL, R, ROOMS, CORRIDORS, DOORS, FURNITURE, COURTYARDS,
     isWalkCell, paintFloor, roundRect, box, paintTree, paintFurnitureDefault: (g, f) => { const d = curDef; curDef = null; paintFurniture(g, f); curDef = d; },
     FLOOR_STYLE,
   };
@@ -715,7 +726,7 @@ const GameMap = (() => {
   use("school");
 
   return {
-    W, H, CELL, ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS,
+    get W() { return W; }, get H() { return H; }, CELL, ROOMS, CORRIDORS, DOORS, FURNITURE, DEVICE_SPOTS,
     collides, moveWithCollision, lineOfSight, roomAt, getSpawn, getCanvas,
     isWalkCell, roundRect, use, registerMap, currentId, API, PORTALS, portalAt, portalById,
   };
