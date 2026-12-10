@@ -142,45 +142,51 @@ GameMap.registerMap("island", (() => {
     cave:   { base: "#4a4458", dots: "#3e394b", cracks: "#37324a" },
     path:   { base: "#b8955e", dots: "#a6844f" },
   };
-  function floor(g, r) {
-    const s = FLOORS[r.floor] || FLOORS.path;
-    g.fillStyle = s.base; g.fillRect(r.x, r.y, r.w, r.h);
-    g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
+  // 한 장소(큰 사각형 + 덧붙인 조각) 또는 오솔길 전체를 「하나의 모양」으로 칠함
+  //  ▸ 둥근 모서리 사각형들을 한 번에 채워 이음매가 없음
+  //  ▸ 무늬는 맵 전체 기준 좌표로 찍어서, 조각이 바뀌어도 무늬가 끊기지 않음
+  const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
+  function region(g, rects, key, radius, roundRect) {
+    const s = FLOORS[key] || FLOORS.path;
+    // 둥근 사각형 여러 개를 「한 경로」에 모음 (겹친 곳도 하나로 채워짐)
+    const P = new Path2D();
+    rects.forEach((r) => {
+      const k = Math.min(radius, r.w / 2, r.h / 2), x = r.x, y = r.y, w = r.w, h = r.h;
+      P.moveTo(x + k, y); P.arcTo(x + w, y, x + w, y + h, k); P.arcTo(x + w, y + h, x, y + h, k);
+      P.arcTo(x, y + h, x, y, k); P.arcTo(x, y, x + w, y, k); P.closePath();
+    });
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    rects.forEach((r) => { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
+    g.save();
+    g.fillStyle = s.base; g.fill(P, "nonzero");
+    g.clip(P, "nonzero");
     if (s.plank) {
       g.strokeStyle = s.plank; g.lineWidth = 3;
-      for (let y = r.y; y < r.y + r.h; y += 26) { g.beginPath(); g.moveTo(r.x, y); g.lineTo(r.x + r.w, y); g.stroke(); }
+      for (let y = Math.floor(y0 / 26) * 26; y < y1; y += 26) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
       g.lineWidth = 2;
-      for (let y = r.y, row = 0; y < r.y + r.h; y += 26, row++)
-        for (let x = r.x + (row % 2) * 70; x < r.x + r.w; x += 140) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 26); g.stroke(); }
-    }
-    if (s.dots) {
-      g.fillStyle = s.dots;
-      for (let i = 0; i < (r.w * r.h) / 700; i++) {
-        const x = r.x + ((i * 7919) % r.w), y = r.y + ((i * 104729) % r.h);
-        g.fillRect(x, y, 3, 3);
+      for (let y = Math.floor(y0 / 26) * 26; y < y1; y += 26) {
+        const row = Math.round(y / 26);
+        for (let x = Math.floor(x0 / 140) * 140 + (row % 2) * 70; x < x1; x += 140) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 26); g.stroke(); }
       }
     }
+    const grid = (step, fn) => {
+      for (let gy = Math.floor(y0 / step) * step; gy < y1; gy += step)
+        for (let gx = Math.floor(x0 / step) * step; gx < x1; gx += step) fn(gx, gy, hash(gx, gy));
+    };
+    if (s.dots) { g.fillStyle = s.dots; grid(26, (gx, gy, h) => { if (h % 3) g.fillRect(gx + (h % 22), gy + ((h >>> 6) % 22), 3, 3); }); }
     if (s.ripple) {
       g.strokeStyle = s.ripple; g.lineWidth = 2;
-      for (let y = r.y + 30; y < r.y + r.h; y += 46) {
-        g.beginPath();
-        for (let x = r.x; x <= r.x + r.w; x += 20) g.lineTo(x, y + Math.sin((x + y) / 40) * 5);
-        g.stroke();
+      for (let y = Math.floor(y0 / 46) * 46 + 20; y < y1; y += 46) {
+        g.beginPath(); for (let x = Math.floor(x0 / 20) * 20; x <= x1; x += 20) g.lineTo(x, y + Math.sin((x + y) / 40) * 5); g.stroke();
       }
     }
     if (s.blades) {
       g.strokeStyle = s.blades; g.lineWidth = 2;
-      for (let i = 0; i < (r.w * r.h) / 1400; i++) {
-        const x = r.x + ((i * 6151) % r.w), y = r.y + ((i * 92821) % r.h);
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 8); g.moveTo(x, y); g.lineTo(x + 3, y - 8); g.stroke();
-      }
+      grid(36, (gx, gy, h) => { if (h % 2) return; const x = gx + (h % 30), y = gy + ((h >>> 7) % 30); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 8); g.moveTo(x, y); g.lineTo(x + 3, y - 8); g.stroke(); });
     }
     if (s.cracks) {
       g.strokeStyle = s.cracks; g.lineWidth = 2;
-      for (let i = 0; i < (r.w * r.h) / 9000; i++) {
-        const x = r.x + ((i * 3571) % r.w), y = r.y + ((i * 48611) % r.h);
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 8); g.lineTo(x + 26, y + 24); g.stroke();
-      }
+      grid(96, (gx, gy, h) => { if (h % 3 === 0) return; const x = gx + (h % 60), y = gy + ((h >>> 8) % 60); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 8); g.lineTo(x + 26, y + 24); g.stroke(); });
     }
     g.restore();
   }
@@ -234,9 +240,9 @@ GameMap.registerMap("island", (() => {
       g.fillStyle = "rgba(120,200,110,0.25)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.45, 0, 7); g.fill();
     }
     // 걸을 수 있는 땅
-    CORRIDORS.forEach((c) => floor(g, c));
-    ROOMS.forEach((r) => floor(g, r));
-    DOORS.forEach((d) => floor(g, { ...d, floor: "path" }));
+    //  ① 오솔길 전체를 한 모양으로 (아래에 깔림)  ② 장소마다 큰 사각형 + 조각을 한 모양으로 (위에 덮음)
+    region(g, CORRIDORS.filter((c) => !c.part).concat(DOORS), "path", 40, roundRect);
+    ROOMS.forEach((r) => region(g, [r].concat(CORRIDORS.filter((c) => c.part === r.id)), r.floor, 28, roundRect));
     // 가장자리 덤불 · 바위 (걷는 땅 둘레를 들쭉날쭉하게 · 충돌 판정은 바뀌지 않음)
     for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < COLS; cx++) {
       if (isWalkCell(cx, cy)) continue;
