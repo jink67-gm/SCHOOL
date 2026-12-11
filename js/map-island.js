@@ -129,7 +129,7 @@ GameMap.registerMap("island", (() => {
     F("radioDesk", 2900, 1060, 3080, 1120); F("antenna", 3110, 1060, 3150, 1100);
     F("hammock", 2780, 1360, 2940, 1408, false); F("crate", 3150, 1300, 3220, 1366);
     // 🗺️ 보물 지도 바위
-    F("bigRock", 2830, 2000, 3050, 2160); F("xmark", 3020, 2250, 3100, 2330, false); F("chest", 2650, 2180, 2730, 2240); T("rock", 3150, 1990, 22);
+    F("bigRock", 2830, 2000, 3050, 2160); F("xmark", 3080, 2170, 3160, 2250, false); F("chest", 2650, 2180, 2730, 2240); T("rock", 3150, 1990, 22);
     // 🏖️ 해변 (바다를 바라보는 모래밭)
     F("sos", 1520, 2150, 1820, 2250, false); F("umbrella", 1900, 2080, 1980, 2160);
     F("raft", 1360, 2060, 1530, 2145, false); F("footprints", 1880, 2250, 2060, 2310, false);
@@ -157,8 +157,8 @@ GameMap.registerMap("island", (() => {
     const PORTALS = [
       { id: "t1a", x: 470, y: 2110, to: "t1b", label: "등대", c: "#ffb347" },
       { id: "t1b", x: 3370, y: 480, to: "t1a", label: "동굴", c: "#ffb347" },
-      { id: "t2a", x: 340, y: 600, to: "t2b", label: "보물 지도 바위", c: "#7fffd4" },
-      { id: "t2b", x: 3200, y: 2120, to: "t2a", label: "열대 정글", c: "#7fffd4" },
+      { id: "t2a", x: 600, y: 640, to: "t2b", label: "보물 지도 바위", c: "#7fffd4" },
+      { id: "t2b", x: 2960, y: 2250, to: "t2a", label: "열대 정글", c: "#7fffd4" },
     ].map((p) => ({ ...p, icon: "🕳️" }));
     PORTALS.forEach((p) => F("tunnel", p.x - 32, p.y - 32, p.x + 32, p.y + 32, false, { c: p.c, label: p.label }));
 
