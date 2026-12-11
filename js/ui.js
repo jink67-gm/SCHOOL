@@ -515,6 +515,7 @@ const UI = (() => {
   function keyHint(show) {
     const parts = ["WASD/방향키 이동"];
     if (show.mission) parts.push("E 미션");
+    if (GameMap.PORTALS.length) parts.push(`E ${GameMap.currentId() === "park" ? "워프" : "땅굴"} 이동`);   // 지름길 있는 맵
     if (show.report) parts.push("R 신고·회의");
     if (show.rescue) parts.push("R 누르고 있기 = 땡");
     if (show.catch) parts.push("Q/스페이스 " + (show.sabotage ? "얼리기" : "잡기"));
@@ -594,6 +595,18 @@ const UI = (() => {
     }
   }
 
+  // 지름길 위에 서 있으면 [미션] 버튼이 [이동] 버튼으로 바뀜
+  let portalBtnKey = null;
+  function setPortalButton(pad) {
+    const key = pad ? pad.id : "";
+    if (key === portalBtnKey) return;
+    portalBtnKey = key;
+    const b = $("#btn-mission");
+    b.querySelector("b").textContent = pad ? (pad.icon || "✨") : "🔧";
+    b.querySelector("span").firstChild.nodeValue = pad ? "이동" : "미션";
+    b.classList.toggle("portal", !!pad);
+  }
+
   let missionBtnOn = null;
   function setMissionButton(on) {
     if (on === missionBtnOn) return;
@@ -668,6 +681,6 @@ const UI = (() => {
     show, characterIcon, renderSettings, settingsSummary, openModal, closeModal,
     renderLobby, renderPlayerManage, renderRole, renderStory, updateStoryReady,
     renderHud, setTimer, resetTimerCache, setPlace, setRepair, setCountdown, renderGameOver,
-    renderMissions, setMissionButton, renderRoleTag, setReportButton, setBanner, setHudButtons,
+    renderMissions, setMissionButton, setPortalButton, renderRoleTag, setReportButton, setBanner, setHudButtons,
   };
 })();

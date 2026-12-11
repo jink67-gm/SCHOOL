@@ -28,18 +28,32 @@ const Player = (() => {
       GameMap.moveWithCollision(me, v.x * k * sp, v.y * k * sp, CONFIG.PLAYER_RADIUS, me.passWalls || me.ghost);
       if (Math.abs(v.x) > 0.1) me.dir = v.x > 0 ? 1 : -1;
       me.walk += dt * 10;
-      usePortal();
+      watchPortal();
     }
   }
 
   // ── 지름길 (놀이공원 워프 게이트 · 무인도 비밀 땅굴) ──
-  //  ▸ 걸어서 올라서면 짝꿍 지름길로 이동 · 도착한 곳에서 한 번 내려와야 다시 탈 수 있음
+  //  ▸ 올라서면 안내가 뜨고, E 키(태블릿은 [이동] 버튼)를 눌러야 짝꿍 지름길로 이동
   //  ▸ 도착 장소의 문이 잠겨 있으면(방해꾼 문 잠금) 이동하지 않음
   let portalBlockedMsgAt = 0;
-  function usePortal() {
+  // 지금 올라서 있는 지름길 (없으면 null)
+  function portalHere() {
     const pad = GameMap.portalAt(me.x, me.y);
+    return pad && GameMap.portalById(pad.to) ? pad : null;
+  }
+  // 새로 올라섰을 때 한 번 안내
+  function watchPortal() {
+    const pad = portalHere();
     if (!pad) { me.onPad = null; return; }
-    if (me.onPad === pad.id || performance.now() < (me.portalCool || 0)) return;
+    if (me.onPad === pad.id) return;
+    me.onPad = pad.id;
+    const dest = GameMap.portalById(pad.to);
+    if (typeof toast === "function") toast(`${pad.icon || "✨"} E 를 누르면 ${pad.label || "지름길"}(으)로 이동해요`);
+  }
+  // E 키 · [이동] 버튼 → 이동 (이동했으면 true)
+  function usePortal() {
+    const pad = portalHere();
+    if (!pad || performance.now() < (me.portalCool || 0)) return false;
     const dest = GameMap.portalById(pad.to);
     if (!dest) return;
     const rm = GameMap.roomAt(dest.x, dest.y);
@@ -47,12 +61,13 @@ const Player = (() => {
     if (roomId && GameMap.DOORS.some((d) => d.locked && d.room === roomId)) {
       if (performance.now() - portalBlockedMsgAt > 2500) { portalBlockedMsgAt = performance.now(); if (typeof toast === "function") toast("🔒 도착할 곳의 입구가 잠겨서 지금은 못 가요."); }
       me.onPad = pad.id;
-      return;
+      return true;
     }
     me.x = dest.x; me.y = dest.y; me.moving = false;
     me.onPad = dest.id; me.portalCool = performance.now() + 800;
-    if (typeof toast === "function") toast(`${pad.icon || "✨"} ${dest.label || "지름길"}(으)로 이동!`);
+    if (typeof toast === "function") toast(`${pad.icon || "✨"} ${pad.label || "지름길"}(으)로 이동!`);
     if (typeof AudioManager !== "undefined") { try { AudioManager.playSFX("disguise"); } catch (e) {} }
+    return true;
   }
 
   function placeMe(p) {
@@ -212,5 +227,5 @@ const Player = (() => {
   }
 
   // (게임 중 캐릭터 위 닉네임 표시는 없앴습니다 — 색과 행동으로 서로를 구별해요)
-  return { me, others, updateMe, placeMe, applyPositions, updateOthers, drawCharacter, speed };
+  return { me, others, updateMe, placeMe, portalHere, usePortal, applyPositions, updateOthers, drawCharacter, speed };
 })();

@@ -920,11 +920,16 @@ const Game = (() => {
       UI.setPlace(place ? place.name : "");
 
       // 모드·역할별 버튼 (필요 없는 버튼은 숨김)
-      const show = mode.hud(room, Net.myId);
+      const show0 = mode.hud(room, Net.myId);
+      // 지름길(땅굴 · 워프) 위: 누구나 [이동] 버튼 (E 키)
+      const pad = GSM.is("PLAYING") && !frozen ? Player.portalHere() : null;
+      const show = pad ? { ...show0, mission: true } : show0;
       UI.setHudButtons(show, mode.buttons(room));
+      UI.setPortalButton(pad);
 
       // 가까운 내 미션 장치가 있으면 [미션] 버튼 켜기
-      if (show.mission && GSM.is("PLAYING") && room.missions) {
+      if (pad) UI.setMissionButton(true);
+      else if (show.mission && GSM.is("PLAYING") && room.missions) {
         const near = MissionSys.checkFound(room, Player.me.x, Player.me.y);
         UI.setMissionButton(!!near && MissionSys.coolingLeft(near) === 0 && !frozen);
       } else UI.setMissionButton(false);
@@ -1016,6 +1021,8 @@ const Game = (() => {
       if (name === "map") toggleMinimap();
       if (name === "report" && show.report) Meeting.request();          // (얼음땡에서 R 은 [땡] — 누르고 있기로 처리)
       if ((name === "catch" && show.catch) || (name === "sabotage" && show.sabotage)) mode.onAction(name, room);
+      // E · [이동]: 지름길 위라면 미션보다 먼저 이동 (얼음 상태에서는 못 탐)
+      if (name === "mission" && !PlayerState.isFrozen(room, Net.myId) && Player.portalHere()) { Player.usePortal(); return; }
       if (name === "mission" && show.mission) {
         if (!MissionSys.tryOpen(Net.room, Player.me.x, Player.me.y) && !MissionSys.nearMine(Net.room, Player.me.x, Player.me.y)) {
           toast("반짝이는 내 미션 장치 가까이 가면 미션을 할 수 있어요.");
