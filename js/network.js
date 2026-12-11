@@ -378,6 +378,25 @@ const Net = (() => {
     return upd;
   }
 
+  // 판을 시작할 때마다 모두의 색을 새로 섞기 → roomUpdate 용 객체
+  //  ▸ 지난 판과 같은 색이 되는 학생이 가장 적은 섞기를 고름 (색 = 정체 힌트가 되지 않게)
+  //  ▸ 색 수보다 사람이 많으면 남은 사람은 colorUpdates 규칙대로
+  function shuffleColors(r, ids) {
+    const upd = {};
+    if (!r || !r.players || !ids || !ids.length) return upd;
+    const palette = PLAYER_COLORS.map((c) => c.id);
+    const prev = (id) => { const c = r.players[id] && r.players[id].color; return c == null ? -1 : Number(c); };
+    let best = null, bestSame = Infinity;
+    for (let t = 0; t < 40 && bestSame > 0; t++) {
+      const p = palette.slice();
+      for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      const same = ids.reduce((n, id, i) => n + (i < p.length && p[i] === prev(id) ? 1 : 0), 0);
+      if (same < bestSame) { best = p; bestSame = same; }
+    }
+    ids.forEach((id, i) => { if (i < best.length) upd[`players/${id}/color`] = best[i]; });
+    return upd;
+  }
+
   // ─────────────────────────────────────────────────────────────
   // 방 만들기 (교사만) · 참가 (학생)
   // ─────────────────────────────────────────────────────────────
@@ -558,7 +577,7 @@ const Net = (() => {
 
   return {
     init, createRoom, joinRoom, rejoinRoom, leaveRoom, leaveRound, kick, closeRoom, lastSession, heal, roomUpdate, setMe, sendPos, removePath,
-    addBot, removeBots, colorUpdates,
+    addBot, removeBots, colorUpdates, shuffleColors,
     onRoom: (fn) => { roomHandler = fn; },
     onPos: (fn) => { posHandler = fn; },
     now: () => (store ? store.now() : Date.now()),

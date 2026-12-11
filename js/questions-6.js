@@ -12,7 +12,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_01", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "피자 3판을 4명이 똑같이 나누어 먹으려고 합니다. 한 사람이 가지는 양은 몇 판일까요?",
-    lines: ["3 ÷ 4 = □", "한 사람 몫은 몇 판?", "분수는 분자/분모로 입력"],
+    lines: ["3 ÷ 4 = □", "한 사람 몫은 몇 판?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/4, unit: "판", frac: true,
     hint: "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 써요.",
     steps: ["3 ÷ 4 = 3/□"],
@@ -21,7 +21,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_02", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "주스 2L를 5명이 똑같이 나누어 마시려고 합니다. 한 사람이 가지는 양은 몇 L일까요?",
-    lines: ["2 ÷ 5 = □", "한 사람 몫은 몇 L?", "분수는 분자/분모로 입력"],
+    lines: ["2 ÷ 5 = □", "한 사람 몫은 몇 L?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/5, unit: "L", frac: true,
     hint: "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 써요.",
     steps: ["2 ÷ 5 = 2/□"],
@@ -30,7 +30,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_03", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "리본 5m를 8명이 똑같이 나누어 가지려고 합니다. 한 사람이 가지는 양은 몇 m일까요?",
-    lines: ["5 ÷ 8 = □", "한 사람 몫은 몇 m?", "분수는 분자/분모로 입력"],
+    lines: ["5 ÷ 8 = □", "한 사람 몫은 몇 m?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/8, unit: "m", frac: true,
     hint: "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 써요.",
     steps: ["5 ÷ 8 = 5/□"],
@@ -39,7 +39,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_04", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "찰흙 4kg을 9모둠이 똑같이 나누려고 합니다. 한 모둠이 가지는 양은 몇 kg일까요?",
-    lines: ["4 ÷ 9 = □", "한 모둠 몫은 몇 kg?", "분수는 분자/분모로 입력"],
+    lines: ["4 ÷ 9 = □", "한 모둠 몫은 몇 kg?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 4/9, unit: "kg", frac: true,
     hint: "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 써요.",
     steps: ["4 ÷ 9 = 4/□"],
@@ -48,7 +48,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_05", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "케이크 1개를 6명이 똑같이 나누어 먹으려고 합니다. 한 사람이 가지는 양은 몇 개일까요?",
-    lines: ["1 ÷ 6 = □", "한 사람 몫은 몇 개?", "분수는 분자/분모로 입력"],
+    lines: ["1 ÷ 6 = □", "한 사람 몫은 몇 개?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 1/6, unit: "개", frac: true,
     hint: "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 써요.",
     steps: ["1 ÷ 6 = 1/□"],
@@ -57,7 +57,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_06", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "끈 7m를 3명이 똑같이 나누어 가지려고 합니다. 하나에 몇 m씩일까요? (가분수로 답하세요)",
-    lines: ["7 ÷ 3 = □", "가분수로 답하기", "분수는 분자/분모로 입력"],
+    lines: ["7 ÷ 3 = □", "가분수로 답하기", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/3, unit: "m", frac: true,
     hint: "나누어지는 수가 더 커도 같은 방법으로 분수로 나타낼 수 있어요.",
     steps: ["7 ÷ 3 = □/3"],
@@ -66,7 +66,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_07", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "물 9L를 물통 4개에 똑같이 나누어 담으려고 합니다. 하나에 몇 L씩일까요? (가분수로 답하세요)",
-    lines: ["9 ÷ 4 = □", "가분수로 답하기", "분수는 분자/분모로 입력"],
+    lines: ["9 ÷ 4 = □", "가분수로 답하기", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 9/4, unit: "L", frac: true,
     hint: "나누어지는 수가 더 커도 같은 방법으로 분수로 나타낼 수 있어요.",
     steps: ["9 ÷ 4 = □/4"],
@@ -75,7 +75,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_08", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "밀가루 11kg을 5봉지에 똑같이 나누어 담으려고 합니다. 하나에 몇 kg씩일까요? (가분수로 답하세요)",
-    lines: ["11 ÷ 5 = □", "가분수로 답하기", "분수는 분자/분모로 입력"],
+    lines: ["11 ÷ 5 = □", "가분수로 답하기", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 11/5, unit: "kg", frac: true,
     hint: "나누어지는 수가 더 커도 같은 방법으로 분수로 나타낼 수 있어요.",
     steps: ["11 ÷ 5 = □/5"],
@@ -84,7 +84,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_09", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "6/7 ÷ 3을 계산하세요.",
-    lines: ["6/7 ÷ 3 = □", "분수는 분자/분모로 입력"],
+    lines: ["6/7 ÷ 3 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/7, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["6/7 ÷ 3 = (6 ÷ 3)/7"],
@@ -93,7 +93,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_10", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "8/9 ÷ 4를 계산하세요.",
-    lines: ["8/9 ÷ 4 = □", "분수는 분자/분모로 입력"],
+    lines: ["8/9 ÷ 4 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/9, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["8/9 ÷ 4 = (8 ÷ 4)/9"],
@@ -102,7 +102,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_11", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "10/11 ÷ 5를 계산하세요.",
-    lines: ["10/11 ÷ 5 = □", "분수는 분자/분모로 입력"],
+    lines: ["10/11 ÷ 5 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/11, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["10/11 ÷ 5 = (10 ÷ 5)/11"],
@@ -111,7 +111,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_12", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "9/10 ÷ 3을 계산하세요.",
-    lines: ["9/10 ÷ 3 = □", "분수는 분자/분모로 입력"],
+    lines: ["9/10 ÷ 3 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/10, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["9/10 ÷ 3 = (9 ÷ 3)/10"],
@@ -120,7 +120,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_13", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "4/5 ÷ 2를 계산하세요.",
-    lines: ["4/5 ÷ 2 = □", "분수는 분자/분모로 입력"],
+    lines: ["4/5 ÷ 2 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/5, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["4/5 ÷ 2 = (4 ÷ 2)/5"],
@@ -129,7 +129,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_14", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 1,
     question: "12/13 ÷ 6을 계산하세요.",
-    lines: ["12/13 ÷ 6 = □", "분수는 분자/분모로 입력"],
+    lines: ["12/13 ÷ 6 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/13, unit: "", frac: true,
     hint: "분자가 나누는 수로 나누어떨어지면 분자만 나누면 돼요.",
     steps: ["12/13 ÷ 6 = (12 ÷ 6)/13"],
@@ -138,7 +138,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_15", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "3/4 ÷ 2를 계산하세요.",
-    lines: ["3/4 ÷ 2 = □", "분수는 분자/분모로 입력"],
+    lines: ["3/4 ÷ 2 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/8, unit: "", frac: true,
     hint: "÷ 2는 × 1/2과 같아요.",
     steps: ["3/4 ÷ 2 = 3/4 × 1/2", "분모끼리 곱하기: 4 × 2"],
@@ -147,7 +147,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_16", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "5/6 ÷ 4를 계산하세요.",
-    lines: ["5/6 ÷ 4 = □", "분수는 분자/분모로 입력"],
+    lines: ["5/6 ÷ 4 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/24, unit: "", frac: true,
     hint: "÷ 4는 × 1/4과 같아요.",
     steps: ["5/6 ÷ 4 = 5/6 × 1/4", "분모끼리 곱하기: 6 × 4"],
@@ -156,7 +156,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_17", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "2/3 ÷ 5를 계산하세요.",
-    lines: ["2/3 ÷ 5 = □", "분수는 분자/분모로 입력"],
+    lines: ["2/3 ÷ 5 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2/15, unit: "", frac: true,
     hint: "÷ 5는 × 1/5과 같아요.",
     steps: ["2/3 ÷ 5 = 2/3 × 1/5", "분모끼리 곱하기: 3 × 5"],
@@ -165,7 +165,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_18", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "7/8 ÷ 3을 계산하세요.",
-    lines: ["7/8 ÷ 3 = □", "분수는 분자/분모로 입력"],
+    lines: ["7/8 ÷ 3 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/24, unit: "", frac: true,
     hint: "÷ 3는 × 1/3과 같아요.",
     steps: ["7/8 ÷ 3 = 7/8 × 1/3", "분모끼리 곱하기: 8 × 3"],
@@ -174,7 +174,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_19", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "4/5 ÷ 3을 계산하세요.",
-    lines: ["4/5 ÷ 3 = □", "분수는 분자/분모로 입력"],
+    lines: ["4/5 ÷ 3 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 4/15, unit: "", frac: true,
     hint: "÷ 3는 × 1/3과 같아요.",
     steps: ["4/5 ÷ 3 = 4/5 × 1/3", "분모끼리 곱하기: 5 × 3"],
@@ -183,7 +183,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_20", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "5/9 ÷ 2를 계산하세요.",
-    lines: ["5/9 ÷ 2 = □", "분수는 분자/분모로 입력"],
+    lines: ["5/9 ÷ 2 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/18, unit: "", frac: true,
     hint: "÷ 2는 × 1/2과 같아요.",
     steps: ["5/9 ÷ 2 = 5/9 × 1/2", "분모끼리 곱하기: 9 × 2"],
@@ -192,7 +192,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_21", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "우유 3/4L를 3명이 똑같이 나누어 마셨습니다. 한 사람이 마신 우유는 몇 L일까요?",
-    lines: ["우유 3/4L를 3명이 똑같이 나누어 마셨어요.", "한 사람이 마신 우유는 몇 L?", "분수는 분자/분모로 입력"],
+    lines: ["우유 3/4L를 3명이 똑같이 나누어 마셨어요.", "한 사람이 마신 우유는 몇 L?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 1/4, unit: "L", frac: true,
     hint: "전체 양 ÷ 나눈 수로 식을 세워 보세요.",
     steps: ["3/4 ÷ 3", "= 3/4 × 1/3"],
@@ -201,7 +201,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_22", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "색 테이프 5/8m를 2명이 똑같이 나누었습니다. 한 사람이 가진 색 테이프는 몇 m일까요?",
-    lines: ["색 테이프 5/8m를 2명이 똑같이 나누었어요.", "한 사람이 가진 색 테이프는 몇 m?", "분수는 분자/분모로 입력"],
+    lines: ["색 테이프 5/8m를 2명이 똑같이 나누었어요.", "한 사람이 가진 색 테이프는 몇 m?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/16, unit: "m", frac: true,
     hint: "전체 양 ÷ 나눈 수로 식을 세워 보세요.",
     steps: ["5/8 ÷ 2", "= 5/8 × 1/2"],
@@ -210,7 +210,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_23", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 2,
     question: "쌀 9/10kg을 6일 동안 똑같이 나누어 먹었습니다. 하루에 먹은 쌀은 몇 kg일까요?",
-    lines: ["쌀 9/10kg을 6일 동안 똑같이 나누어 먹었어요.", "하루에 먹은 쌀은 몇 kg?", "분수는 분자/분모로 입력"],
+    lines: ["쌀 9/10kg을 6일 동안 똑같이 나누어 먹었어요.", "하루에 먹은 쌀은 몇 kg?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/20, unit: "kg", frac: true,
     hint: "전체 양 ÷ 나눈 수로 식을 세워 보세요.",
     steps: ["9/10 ÷ 6", "= 9/10 × 1/6"],
@@ -219,7 +219,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_24", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "주스 11/4L를 컵 3개에 똑같이 나누어 담았습니다. 한 컵에 담은 주스는 몇 L일까요?",
-    lines: ["주스 11/4L를 컵 3개에 똑같이 나누어 담았습니다.", "한 컵에 담은 주스는 몇 L?", "분수는 분자/분모로 입력"],
+    lines: ["주스 11/4L를 컵 3개에 똑같이 나누어 담았습니다.", "한 컵에 담은 주스는 몇 L?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 11/12, unit: "L", frac: true,
     hint: "전체 양 ÷ 나눈 수로 식을 세워 보세요.",
     steps: ["11/4 ÷ 3", "= 11/4 × 1/3"],
@@ -228,7 +228,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_25", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "고구마 9/5kg을 2모둠이 똑같이 나누었습니다. 한 모둠이 가진 고구마는 몇 kg일까요?",
-    lines: ["고구마 9/5kg을 2모둠이 똑같이 나누었어요.", "한 모둠이 가진 고구마는 몇 kg?", "분수는 분자/분모로 입력"],
+    lines: ["고구마 9/5kg을 2모둠이 똑같이 나누었어요.", "한 모둠이 가진 고구마는 몇 kg?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 9/10, unit: "kg", frac: true,
     hint: "전체 양 ÷ 나눈 수로 식을 세워 보세요.",
     steps: ["9/5 ÷ 2", "= 9/5 × 1/2"],
@@ -237,7 +237,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_26", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "넓이가 15/4cm²인 직사각형의 가로가 3cm입니다. 세로는 몇 cm일까요?",
-    lines: ["넓이 15/4cm², 가로 3cm", "세로는 몇 cm?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 15/4cm², 가로 3cm", "세로는 몇 cm?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/4, unit: "cm", frac: true,
     hint: "직사각형의 넓이 = 가로 × 세로 이므로 세로 = 넓이 ÷ 가로예요.",
     steps: ["세로 = 15/4 ÷ 3"],
@@ -246,7 +246,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_27", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "넓이가 14/5cm²인 직사각형의 가로가 2cm입니다. 세로는 몇 cm일까요?",
-    lines: ["넓이 14/5cm², 가로 2cm", "세로는 몇 cm?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 14/5cm², 가로 2cm", "세로는 몇 cm?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/5, unit: "cm", frac: true,
     hint: "직사각형의 넓이 = 가로 × 세로 이므로 세로 = 넓이 ÷ 가로예요.",
     steps: ["세로 = 14/5 ÷ 2"],
@@ -255,7 +255,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_28", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "넓이가 9/2cm²인 직사각형의 가로가 6cm입니다. 세로는 몇 cm일까요?",
-    lines: ["넓이 9/2cm², 가로 6cm", "세로는 몇 cm?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 9/2cm², 가로 6cm", "세로는 몇 cm?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/4, unit: "cm", frac: true,
     hint: "직사각형의 넓이 = 가로 × 세로 이므로 세로 = 넓이 ÷ 가로예요.",
     steps: ["세로 = 9/2 ÷ 6"],
@@ -264,7 +264,7 @@ QUESTIONS.push(
   {
     id: "61_FRACDIV_29", pack: "61-fracdiv", missionType: "quiz", category: UNIT_NAME("61-fracdiv"), difficulty: 3,
     question: "넓이가 10/3cm²인 직사각형의 가로가 4cm입니다. 세로는 몇 cm일까요?",
-    lines: ["넓이 10/3cm², 가로 4cm", "세로는 몇 cm?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 10/3cm², 가로 4cm", "세로는 몇 cm?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/6, unit: "cm", frac: true,
     hint: "직사각형의 넓이 = 가로 × 세로 이므로 세로 = 넓이 ÷ 가로예요.",
     steps: ["세로 = 10/3 ÷ 4"],
@@ -552,7 +552,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_07", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "5/7 ÷ 3/7을 계산하세요.",
-    lines: ["5/7 ÷ 3/7 = □", "분수는 분자/분모로 입력"],
+    lines: ["5/7 ÷ 3/7 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/3, unit: "", frac: true,
     hint: "분모가 같으면 분자끼리 나눠요. 나누어떨어지지 않으면 분수로 나타내요.",
     steps: ["= 5 ÷ 3", "= 5/□"],
@@ -561,7 +561,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_08", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "7/9 ÷ 2/9를 계산하세요.",
-    lines: ["7/9 ÷ 2/9 = □", "분수는 분자/분모로 입력"],
+    lines: ["7/9 ÷ 2/9 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/2, unit: "", frac: true,
     hint: "분모가 같으면 분자끼리 나눠요. 나누어떨어지지 않으면 분수로 나타내요.",
     steps: ["= 7 ÷ 2", "= 7/□"],
@@ -570,7 +570,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_09", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "9/11 ÷ 4/11을 계산하세요.",
-    lines: ["9/11 ÷ 4/11 = □", "분수는 분자/분모로 입력"],
+    lines: ["9/11 ÷ 4/11 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 9/4, unit: "", frac: true,
     hint: "분모가 같으면 분자끼리 나눠요. 나누어떨어지지 않으면 분수로 나타내요.",
     steps: ["= 9 ÷ 4", "= 9/□"],
@@ -579,7 +579,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_10", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "3/4 ÷ 1/8을 계산하세요.",
-    lines: ["3/4 ÷ 1/8 = □", "분수는 분자/분모로 입력"],
+    lines: ["3/4 ÷ 1/8 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 6, unit: "",
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["3/4 ÷ 1/8 = 3/4 × 8/1"],
@@ -588,7 +588,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_11", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "5/6 ÷ 2/3을 계산하세요.",
-    lines: ["5/6 ÷ 2/3 = □", "분수는 분자/분모로 입력"],
+    lines: ["5/6 ÷ 2/3 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 5/4, unit: "", frac: true,
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["5/6 ÷ 2/3 = 5/6 × 3/2"],
@@ -597,7 +597,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_12", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "2/3 ÷ 4/9를 계산하세요.",
-    lines: ["2/3 ÷ 4/9 = □", "분수는 분자/분모로 입력"],
+    lines: ["2/3 ÷ 4/9 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3/2, unit: "", frac: true,
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["2/3 ÷ 4/9 = 2/3 × 9/4"],
@@ -606,7 +606,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_13", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "7/10 ÷ 2/5를 계산하세요.",
-    lines: ["7/10 ÷ 2/5 = □", "분수는 분자/분모로 입력"],
+    lines: ["7/10 ÷ 2/5 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/4, unit: "", frac: true,
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["7/10 ÷ 2/5 = 7/10 × 5/2"],
@@ -615,7 +615,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_14", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "3/5 ÷ 3/4를 계산하세요.",
-    lines: ["3/5 ÷ 3/4 = □", "분수는 분자/분모로 입력"],
+    lines: ["3/5 ÷ 3/4 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 4/5, unit: "", frac: true,
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["3/5 ÷ 3/4 = 3/5 × 4/3"],
@@ -624,7 +624,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_15", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "5/8 ÷ 1/6을 계산하세요.",
-    lines: ["5/8 ÷ 1/6 = □", "분수는 분자/분모로 입력"],
+    lines: ["5/8 ÷ 1/6 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 15/4, unit: "", frac: true,
     hint: "나누는 분수의 분모와 분자를 바꾸어 곱해요.",
     steps: ["5/8 ÷ 1/6 = 5/8 × 6/1"],
@@ -633,7 +633,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_16", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "6 ÷ 3/4를 계산하세요.",
-    lines: ["6 ÷ 3/4 = □", "분수는 분자/분모로 입력"],
+    lines: ["6 ÷ 3/4 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 8, unit: "",
     hint: "자연수 ÷ 분수는 자연수에 나누는 분수의 역수를 곱해요.",
     steps: ["6 ÷ 3/4 = 6 × 4/3"],
@@ -642,7 +642,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_17", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "4 ÷ 2/5를 계산하세요.",
-    lines: ["4 ÷ 2/5 = □", "분수는 분자/분모로 입력"],
+    lines: ["4 ÷ 2/5 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 10, unit: "",
     hint: "자연수 ÷ 분수는 자연수에 나누는 분수의 역수를 곱해요.",
     steps: ["4 ÷ 2/5 = 4 × 5/2"],
@@ -651,7 +651,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_18", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "5 ÷ 5/8을 계산하세요.",
-    lines: ["5 ÷ 5/8 = □", "분수는 분자/분모로 입력"],
+    lines: ["5 ÷ 5/8 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 8, unit: "",
     hint: "자연수 ÷ 분수는 자연수에 나누는 분수의 역수를 곱해요.",
     steps: ["5 ÷ 5/8 = 5 × 8/5"],
@@ -660,7 +660,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_19", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "9 ÷ 3/7을 계산하세요.",
-    lines: ["9 ÷ 3/7 = □", "분수는 분자/분모로 입력"],
+    lines: ["9 ÷ 3/7 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 21, unit: "",
     hint: "자연수 ÷ 분수는 자연수에 나누는 분수의 역수를 곱해요.",
     steps: ["9 ÷ 3/7 = 9 × 7/3"],
@@ -669,7 +669,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_20", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 2,
     question: "3 ÷ 6/7을 계산하세요.",
-    lines: ["3 ÷ 6/7 = □", "분수는 분자/분모로 입력"],
+    lines: ["3 ÷ 6/7 = □", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 7/2, unit: "", frac: true,
     hint: "자연수 ÷ 분수는 자연수에 나누는 분수의 역수를 곱해요.",
     steps: ["3 ÷ 6/7 = 3 × 7/6"],
@@ -714,7 +714,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_25", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 3,
     question: "철근 3/8m의 무게가 3/4kg입니다. 1m의 무게는 몇 kg일까요?",
-    lines: ["철근 3/8m의 무게가 3/4kg예요.", "1m의 무게는 몇 kg일까요?", "분수는 분자/분모로 입력"],
+    lines: ["철근 3/8m의 무게가 3/4kg예요.", "1m의 무게는 몇 kg일까요?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2, unit: "kg",
     hint: "1만큼에 해당하는 양은 (전체 양) ÷ (기준이 되는 양)으로 구해요.",
     steps: ["3/4 ÷ 3/8"],
@@ -723,7 +723,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_26", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 3,
     question: "4/5시간 동안 2/5km를 걸었습니다. 1시간 동안 걸은 거리는 몇 km일까요?",
-    lines: ["4/5시간 동안 2/5km를 걸었어요.", "1시간 동안 걸은 거리는 몇 km일까요?", "분수는 분자/분모로 입력"],
+    lines: ["4/5시간 동안 2/5km를 걸었어요.", "1시간 동안 걸은 거리는 몇 km일까요?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 1/2, unit: "km", frac: true,
     hint: "1만큼에 해당하는 양은 (전체 양) ÷ (기준이 되는 양)으로 구해요.",
     steps: ["2/5 ÷ 4/5"],
@@ -732,7 +732,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_27", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 3,
     question: "넓이가 6/5m²인 직사각형의 세로가 3/5m입니다. 가로는 몇 m일까요?",
-    lines: ["넓이 6/5m², 세로 3/5m", "가로는 몇 m?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 6/5m², 세로 3/5m", "가로는 몇 m?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 2, unit: "m",
     hint: "가로 = 넓이 ÷ 세로예요.",
     steps: ["6/5 ÷ 3/5"],
@@ -741,7 +741,7 @@ QUESTIONS.push(
   {
     id: "62_FRACDIV_28", pack: "62-fracdiv", missionType: "quiz", category: UNIT_NAME("62-fracdiv"), difficulty: 3,
     question: "넓이가 5/2m²인 직사각형의 세로가 5/6m입니다. 가로는 몇 m일까요?",
-    lines: ["넓이 5/2m², 세로 5/6m", "가로는 몇 m?", "분수는 분자/분모로 입력"],
+    lines: ["넓이 5/2m², 세로 5/6m", "가로는 몇 m?", "분수는 분자 → / → 분모 순서로 입력"],
     answer: 3, unit: "m",
     hint: "가로 = 넓이 ÷ 세로예요.",
     steps: ["5/2 ÷ 5/6"],

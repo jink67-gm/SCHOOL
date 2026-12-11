@@ -161,9 +161,9 @@ const Analytics = (() => {
           : (q.frac && !Number.isInteger(q.answer) ? fracText(q.answer) : MG.fmt(q.answer)) + q.unit;
         const state = r.correct ? `${r.attempts}번 만에 해결` : "시간 초과";
         return `<div class="rs-q"><div class="rs-q-head"><b>${MG.esc(q.pack ? q.category : typeName(q.missionType))}</b><span>${state}</span></div>
-          <div class="rs-q-text">${MG.esc(q.question).replace(/\n/g, "<br>")}</div>
-          <div class="rs-q-ans">정답: <b>${MG.esc(ans)}</b></div>
-          <div class="rs-q-exp">💡 ${MG.esc(q.explanation)}</div></div>`;
+          <div class="rs-q-text">${MG.frac(MG.esc(q.question)).replace(/\n/g, "<br>")}</div>
+          <div class="rs-q-ans">정답: <b>${MG.frac(MG.esc(ans))}</b></div>
+          <div class="rs-q-exp">💡 ${MG.frac(MG.esc(q.explanation))}</div></div>`;
       }).join("");
     }
   }

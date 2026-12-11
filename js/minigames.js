@@ -150,7 +150,10 @@ const MG = (() => {
       render();
     }
     function render() {
-      val.textContent = text || "";
+      if (text.includes("/")) {
+        const [n, d] = text.split("/");
+        val.innerHTML = `<span class="frac"><span class="fn">${esc(n)}</span><span class="fd">${d ? esc(d) : '<i class="fd-wait">□</i>'}</span></span>`;
+      } else val.textContent = text || "";
       disp.classList.toggle("empty", !text);
       onChange(text);
     }
@@ -197,13 +200,21 @@ const MG = (() => {
     return { p, idx, knownPair, targetPair, unknownSide, knownSide, knownValue: targetPair[knownSide] };
   }
 
+  // ── 분수 표시: "3/4" · "(6 ÷ 3)/7" · "3/□" → 분자는 위, 분모는 아래 ──
+  //  html: 이미 esc() 한 문자열 · wrap: 분자·분모 안 글자를 꾸밀 때 (예: 큰 숫자)
+  const FRAC_RE = /\(([^()<>]+)\)\/(\d[\d,]*(?:\.\d+)?|□)|(\d[\d,]*(?:\.\d+)?|□)\/(\d[\d,]*(?:\.\d+)?|□)/g;
+  const fracBox = (n, d) => `<span class="frac"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+  function frac(html, wrap = (t) => t) {
+    return String(html).replace(FRAC_RE, (m, pn, pd, n, d) => fracBox(wrap(pn !== undefined ? pn : n), wrap(pn !== undefined ? pd : d)));
+  }
+
   function unitOf(label) {
     const m = String(label || "").match(/\(([^)]+)\)/);
     return m ? m[1] : "";
   }
   const nameOf = (label) => String(label || "").replace(/\s*\([^)]*\)/, "");
 
-  return { el, esc, fmt, parseNumber, niceMax, holdRepeat, slider, keypad, colorFor, mixColor, gcd, propInfo, unitOf, nameOf, roundTo, decimals };
+  return { el, esc, frac, fmt, parseNumber, niceMax, holdRepeat, slider, keypad, colorFor, mixColor, gcd, propInfo, unitOf, nameOf, roundTo, decimals };
 })();
 
 // ─────────────────────────────────────────────────────────────
@@ -827,7 +838,7 @@ MINIGAMES.quiz = {
       let chosen = 0;
       const list = el("div", "qz-choices");
       const btns = q.choices.map((c, i) => {
-        const b = el("button", "qz-choice", `<b>${i + 1}</b><span>${MG.esc(c)}</span>`);
+        const b = el("button", "qz-choice", `<b>${i + 1}</b><span>${MG.frac(MG.esc(c))}</span>`);
         b.type = "button";
         b.addEventListener("click", () => pick(i + 1), { signal: kit.signal });
         list.appendChild(b);
@@ -851,7 +862,7 @@ MINIGAMES.quiz = {
     } else {
       const pad = MG.keypad(right, {
         unit: q.unit, allowFrac: !!q.frac,
-        onChange: (t) => { code.textContent = t ? t.slice(-6) : "????"; },
+        onChange: (t) => { if (t && t.includes("/")) { const [n, d] = t.split("/"); code.innerHTML = MG.frac(MG.esc(n) + "/" + (d ? MG.esc(d) : "□")); } else code.textContent = t ? t.slice(-6) : "????"; },
         onEnter: kit.submit,
       }, kit.signal);
       getAnswer = () => (pad.get() ? pad.value() : { pending: "답을 입력해 주세요." });
@@ -895,14 +906,19 @@ const MissionUI = (() => {
   // 문제 문장: 숫자와 □ 는 크게
   function questionHtml(q) {
     const lines = q.lines && q.lines.length ? q.lines : [q.question];
-    return lines.map((l) => "<p>" + MG.esc(l).replace(/(\d[\d,]*(?:\.\d+)?(?:\/\d+)?|□)/g, '<b class="num">$1</b>') + "</p>").join("");
+    const big = (t) => `<b class="num">${t}</b>`;
+    return lines.map((l) => {
+      // 분수 칸은 그대로 두고, 그 밖의 숫자와 □ 만 크게
+      const parts = MG.frac(MG.esc(l), big).split(/(<span class="frac">.*?<\/span><\/span>)/);
+      return "<p>" + parts.map((s) => (s.startsWith('<span class="frac">') ? s : s.replace(/(\d[\d,]*(?:\.\d+)?|□)/g, '<b class="num">$1</b>'))).join("") + "</p>";
+    }).join("");
   }
 
   function showFeedback(fb, shake) {
     const box = $("#m-feedback");
     if (!fb) { box.innerHTML = ""; box.className = "m-feedback"; return; }
-    let html = `<div class="fb-text">${MG.esc(fb.text)}</div>`;
-    if (fb.steps) html += `<div class="fb-steps">${fb.steps.map((s) => `<div>${MG.esc(s)}</div>`).join("")}</div>`;
+    let html = `<div class="fb-text">${MG.frac(MG.esc(fb.text))}</div>`;
+    if (fb.steps) html += `<div class="fb-steps">${fb.steps.map((s) => `<div>${MG.frac(MG.esc(s))}</div>`).join("")}</div>`;
     box.innerHTML = html;
     box.className = "m-feedback level" + fb.level + (shake ? " shake" : "");
   }

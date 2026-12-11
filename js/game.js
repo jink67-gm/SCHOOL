@@ -451,8 +451,11 @@ const Game = (() => {
       ids.forEach((id) => { forced[id] = picks.includes(id) ? "special" : "student"; });
     }
     const roles = mode.assignRoles(ids, s, forced);
-    // 아직 색이 없는 학생이 있으면 지금 정함
-    const colorFix = Net.colorUpdates(room);
+    // 판마다 모두의 색을 새로 섞음 (지난 판 색으로 누구인지 알 수 없게) · 남는 학생은 기존 규칙으로
+    const colorFix = Net.shuffleColors(room, ids);
+    const shuffled = { ...room, players: { ...room.players } };
+    Object.keys(colorFix).forEach((k) => { const id = k.split("/")[1]; shuffled.players[id] = { ...shuffled.players[id], color: colorFix[k] }; });
+    Object.assign(colorFix, Net.colorUpdates(shuffled));
     const colorNow = (id) => (colorFix[`players/${id}/color`] != null ? colorFix[`players/${id}/color`] : room.players[id].color);
     // 이번 게임 참가자 명단 (연결이 잠깐 끊겨도 명단은 유지)
     const members = {};
